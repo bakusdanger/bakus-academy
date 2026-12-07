@@ -7,12 +7,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-:root{--bg1:#fbf4ea;--bg2:#e9f1fb;--surface:rgba(255,255,255,.76);--ink:#2a1d14;--muted:#7a6454;--wood:#b5733a;--wood-d:#5a3418;--sky:#6fa3d9;--line:rgba(90,52,24,.14);--shadow:0 10px 30px rgba(90,52,24,.12);--warn:#c4552f;--input:rgba(255,255,255,.92)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#1a1412;--bg2:#12202f;--surface:rgba(40,30,26,.7);--ink:#f5ebe0;--muted:#b9a592;--wood:#d9955a;--sky:#8fbbea;--line:rgba(232,201,166,.16);--shadow:0 10px 30px rgba(0,0,0,.4);--warn:#f0845d;--input:rgba(20,15,13,.7)}}
-:root[data-theme="dark"]{--bg1:#1a1412;--bg2:#12202f;--surface:rgba(40,30,26,.7);--ink:#f5ebe0;--muted:#b9a592;--wood:#d9955a;--sky:#8fbbea;--line:rgba(232,201,166,.16);--shadow:0 10px 30px rgba(0,0,0,.4);--warn:#f0845d;--input:rgba(20,15,13,.7)}
+:root{--bg1:#eaf2ff;--bg2:#c6d8f5;--surface:rgba(255,255,255,.72);--ink:#10204a;--muted:#5d6f98;--wood:#2f62d6;--wood-d:#14275c;--sky:#6fb0f5;--line:rgba(20,39,92,.14);--shadow:0 10px 30px rgba(20,39,92,.14);--warn:#c4452f;--input:rgba(255,255,255,.92);
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#050a1c;--bg2:#13306b;--surface:rgba(16,26,62,.68);--ink:#eaf0ff;--muted:#9fb0d6;--wood:#6ea0ff;--wood-d:#1b3a8c;--sky:#8fd0ff;--line:rgba(150,180,255,.2);--shadow:0 10px 34px rgba(0,0,0,.45);--warn:#ff8a6b;--input:rgba(6,12,34,.72)}}
+:root[data-theme="dark"]{--bg1:#050a1c;--bg2:#13306b;--surface:rgba(16,26,62,.68);--ink:#eaf0ff;--muted:#9fb0d6;--wood:#6ea0ff;--wood-d:#1b3a8c;--sky:#8fd0ff;--line:rgba(150,180,255,.2);--shadow:0 10px 34px rgba(0,0,0,.45);--warn:#ff8a6b;--input:rgba(6,12,34,.72)}
 *{box-sizing:border-box}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;min-height:100%;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:linear-gradient(135deg,var(--bg1),var(--bg2)) fixed;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+body{margin:0;min-height:100%;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:radial-gradient(circle at 12% 8%,rgba(111,176,245,.22),transparent 42%),radial-gradient(circle at 88% 92%,rgba(47,98,214,.2),transparent 45%),linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0}h3{font-size:19px;margin-bottom:8px}
 .wrap{max-width:1040px;margin:0 auto;padding:18px 16px 70px}
 .logo{font:700 19px Fraunces,Georgia,serif;letter-spacing:.14em}
@@ -44,6 +44,12 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:3px}
 .av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--line)}
 .hide{display:none!important}
 #auth{min-height:85vh;display:grid;place-items:center}#auth .card{max-width:430px;width:100%}
+.sw2{display:inline-flex;align-items:center;gap:6px}.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+:root[data-accent="bois"][data-accent="bois"]{--wood:#c8864a;--wood-d:#5a3418;--sky:#6fa3d9}
+:root[data-accent="vert"][data-accent="vert"]{--wood:#3f8f6b;--wood-d:#1f5a41;--sky:#6fb7a0}
+.calm *{animation:none!important;transition:none!important}
+.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;margin:0;padding:6px 0}.chk input{width:auto}
+.sec{margin:0 0 4px;font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -70,7 +76,7 @@ const fmt = n => n == null ? "--" : n.toFixed(2).replace(".", ",");
 const DAYS = ["", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 const KINDS = {devoir: "Devoir", tp: "TP", controle_continu: "Contrôle continu", examen: "Examen"};
 const TABS = [["home","Accueil"],["subjects","Matières et notes"],["planning","Emploi du temps"],["exercises","Exercices"],["work","Devoirs et examens"],["library","Bibliothèque"],["settings","Paramètres"]];
-let D = {profile: {}, subjects: [], rules: [], grades: [], sched: [], assigns: [], exams: [], docs: [], sess: [], exos: []}, editSched = null, tab = "home", session = null, recovery = false, authMode = "login";
+let D = {profile: {}, subjects: [], rules: [], grades: [], sched: [], assigns: [], exams: [], docs: [], sess: [], exos: [], goals: []}, editSched = null, tab = "home", session = null, recovery = false, authMode = "login";
 
 function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 7000); }
 async function ok(p) { const r = await p; if (r.error) { toast(r.error.message); const b = $("errbar"); if (b) { b.innerHTML = "<b>Erreur :</b> " + esc(r.error.message) + " <button class=\"x\" data-a=\"closeerr\" type=\"button\">Fermer</button>"; b.classList.remove("hide"); } throw r.error; } return r.data; }
@@ -117,10 +123,10 @@ async function authAct(a) {
 // ---------- DONNÉES ----------
 async function load() {
   const T = (t, o) => { let q = sb.from(t).select("*"); if (o) q = q.order(o); return q; };
-  const [profile, subjects, rules, grades, sched, assigns, exams, docs, sess, exos] = await Promise.all([
+  const [profile, subjects, rules, grades, sched, assigns, exams, docs, sess, exos, goals] = await Promise.all([
     ok(sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle()), ok(T("subjects", "name")), ok(T("grade_rules")), ok(T("grades", "created_at")),
-    ok(T("schedule_entries", "start_time")), ok(T("assignments", "due_at")), ok(T("exams", "exam_at")), ok(T("documents", "created_at")), ok(T("study_sessions", "started_at")), ok(T("exercises", "due_at"))]);
-  D = {profile: profile || {}, subjects, rules, grades, sched, assigns, exams, docs, sess, exos};
+    ok(T("schedule_entries", "start_time")), ok(T("assignments", "due_at")), ok(T("exams", "exam_at")), ok(T("documents", "created_at")), ok(T("study_sessions", "started_at")), ok(T("exercises", "due_at")), ok(T("goals"))]);
+  D = {profile: profile || {}, subjects, rules, grades, sched, assigns, exams, docs, sess, exos, goals};
   if (D.profile.avatar_path) { const r = await sb.storage.from("avatars").createSignedUrl(D.profile.avatar_path, 3600); D.avatar = r.data?.signedUrl; }
 }
 function subjAvg(id) {
@@ -154,8 +160,8 @@ function vHome() {
   <section class="card"><h3>Devoirs à rendre</h3>${list(todo.map(a => `<div class="row"><span>${esc(a.title)}</span><span class="muted">${a.due_at ? new Date(a.due_at).toLocaleDateString("fr-FR") : ""}</span></div>`), "Aucun devoir en attente.")}</section>
   <section class="card"><h3>Exercices à faire</h3>${list(exoP.map(x => `<div class="row"><span>${esc(x.title)} <span class="tag">${esc(subjName(x.subject_id))}</span></span><span class="muted">${x.due_at ? new Date(x.due_at).toLocaleDateString("fr-FR") : ""}</span></div>`), "Aucun exercice noté. Ajoute-les dans l'onglet Exercices.")}</section>
   <section class="card"><h3>Examens à venir</h3>${list(nextEx.map(e => `<div class="row"><span>${esc(e.title)}</span><span class="muted">${new Date(e.exam_at).toLocaleString("fr-FR", {dateStyle: "short", timeStyle: "short"})}</span></div>`), "Aucun examen à venir.")}</section>
-  <section class="card"><h3>Matières à améliorer</h3>${list(weak.map(x => `<div class="row"><span>${esc(x.n)}</span><span style="color:${x.a < 10 ? "var(--warn)" : "var(--muted)"}">${fmt(x.a)}</span></div>`), "Apparaîtra après tes premières notes.")}</section>
-  <section class="card"><h3>Temps de révision</h3><div class="big" style="font-size:30px">${Math.floor(mins / 60)} h ${String(mins % 60).padStart(2, "0")}</div><p class="muted" style="margin:0">cette semaine</p>
+  <section class="card"><h3>Matières à améliorer</h3>${list(weak.map(x => `<div class="row"><span>${esc(x.n)}</span><span style="color:${x.a < prefs().weak ? "var(--warn)" : "var(--muted)"}">${fmt(x.a)}</span></div>`), "Apparaîtra après tes premières notes.")}</section>
+  <section class="card"><h3>Temps de révision</h3><div class="big" style="font-size:30px">${Math.floor(mins / 60)} h ${String(mins % 60).padStart(2, "0")}</div><p class="muted" style="margin:0">cette semaine${D.goals.some(g => g.period === "semaine" && g.title === "Révision hebdomadaire") ? " , objectif " + (D.goals.find(g => g.period === "semaine" && g.title === "Révision hebdomadaire").target_value / 60).toFixed(1).replace(".", ",") + " h (" + Math.min(100, Math.round(mins / D.goals.find(g => g.period === "semaine" && g.title === "Révision hebdomadaire").target_value * 100)) + " %)" : ""}</p>
   <div class="f"><div><label for="sm">Minutes</label><input id="sm" type="number" min="1" value="30"></div><div><label for="ss">Matière</label><select id="ss"><option value="">Aucune</option>${opts(D.subjects)}</select></div><div class="full"><button class="pri" data-a="addsess" type="button">Ajouter une séance</button></div></div></section>
   <section class="card"><h3>Mon profil</h3><div class="f"><div><label for="pn">Nom</label><input id="pn" value="${esc(D.profile.full_name)}"></div><div><label for="pt">Moyenne cible</label><input id="pt" type="number" min="0" max="20" step="0.01" value="${t}"></div>
   <div class="full"><label for="pm">Rappel avant chaque cours (minutes)</label><input id="pm" type="number" min="0" max="240" value="${D.profile.reminder_minutes ?? 30}"></div><div class="full"><label for="pf">Photo de profil</label><input id="pf" type="file" accept="image/*"></div><div class="full"><button class="pri" data-a="saveprof" type="button">Enregistrer le profil</button></div></div></section></div>`;
@@ -193,9 +199,11 @@ function vExercises() {
   <section class="card"><h3>À faire (${pend.length})</h3>${list(pend.map(row), "Rien à faire pour le moment.")}<h3 style="margin-top:14px">Terminés</h3>${list(done.map(row), "Aucun exercice terminé.")}</section></div>`;
 }
 function vSettings() {
-  const P = D.profile, mode = document.documentElement.getAttribute("data-theme") || "system";
+  const P = D.profile, p = prefs(), mode = document.documentElement.getAttribute("data-theme") || "system";
   const perm = ("Notification" in window) ? Notification.permission : "indisponible";
-  const tb = (k, l) => `<button type="button" class="${mode === k ? "on" : ""}" data-theme-set="${k}">${l}</button>`;
+  const gl = D.goals.find(g => g.period === "semaine" && g.title === "Révision hebdomadaire");
+  const ch = (key, val, label, cur) => `<button type="button" class="${cur === val ? "on" : ""}" data-pref="${key}:${val}">${label}</button>`;
+  const chk = (key, label) => `<label class="chk"><input type="checkbox" data-pb="${key}" ${p[key] ? "checked" : ""}>${label}</label>`;
   return `<div class="grid">
   <section class="card"><h3>Profil et études</h3><div class="f"><div class="full"><label for="pn">Nom</label><input id="pn" value="${esc(P.full_name)}"></div>
   <div class="full"><label for="se">Établissement</label><input id="se" value="${esc(P.establishment)}"></div>
@@ -203,14 +211,32 @@ function vSettings() {
   <div><label for="pt">Moyenne cible sur 20</label><input id="pt" type="number" min="0" max="20" step="0.01" value="${P.target_average ?? 16}"></div>
   <div><label for="pm">Rappel avant cours (minutes)</label><input id="pm" type="number" min="0" max="240" value="${P.reminder_minutes ?? 30}"></div>
   <div class="full"><label for="pf">Photo de profil</label><input id="pf" type="file" accept="image/*"></div>
-  <div class="full"><button class="pri" data-a="saveprof" type="button">Enregistrer les paramètres</button></div></div></section>
-  <section class="card"><h3>Apparence</h3><p class="muted" style="margin:0 0 10px">Choisis le thème de Bakus Academy.</p><div style="display:flex;gap:8px;flex-wrap:wrap">${tb("light", "Clair")}${tb("dark", "Sombre")}${tb("system", "Automatique")}</div></section>
-  <section class="card"><h3>Notifications</h3><p class="muted" style="margin:0 0 10px">État : ${perm === "granted" ? "activées sur cet appareil" : perm === "denied" ? "bloquées dans ton navigateur (à réautoriser dans les réglages du site)" : perm === "indisponible" ? "non prises en charge ici" : "pas encore activées"}. Elles arrivent seulement quand le site est ouvert.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" data-a="notif" type="button">Activer</button><button data-a="testnotif" type="button">Envoyer un test</button></div></section>
-  <section class="card"><h3>Sécurité</h3><p class="muted" style="margin:0">Compte : ${esc(session.user.email)}</p><div class="f"><div class="full"><label for="np2">Nouveau mot de passe (8 caractères minimum)</label><input id="np2" type="password" autocomplete="new-password"></div>
-  <div class="full"><button class="pri" data-a="savepw" type="button">Changer le mot de passe</button></div><div class="full"><button data-a="logout" type="button">Se déconnecter</button></div></div></section>
-  <section class="card"><h3>Mes données</h3><p class="muted" style="margin:0 0 10px">Exporte une copie de tes informations, ou repars de zéro. La suppression du compte lui-même se fait pour l'instant depuis Supabase.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button data-a="export" type="button">Exporter mes données</button><button data-a="wipe" type="button" style="color:var(--warn)">Effacer mes données d'étude</button></div></section>
+  <div class="full"><button class="pri" data-a="saveprof" type="button">Enregistrer le profil</button></div></div></section>
+
+  <section class="card"><h3>Objectifs et notes</h3><div class="f"><div class="full"><label for="gh">Objectif de révision par semaine (heures)</label><input id="gh" type="number" min="0" max="100" step="0.5" value="${gl ? gl.target_value / 60 : ""}" placeholder="10"></div>
+  <div class="full"><button class="pri" data-a="savegoal" type="button">Enregistrer l'objectif</button></div>
+  <div class="full"><label for="wk">Signaler une matière comme faible en dessous de (sur 20)</label><input id="wk" type="number" min="0" max="20" step="0.5" value="${p.weak}" data-pv="weak"></div></div>
+  <p class="muted" style="margin:10px 0 0">L'objectif apparaît dans « Temps de révision » sur l'accueil. Les coefficients et pondérations se règlent matière par matière.</p></section>
+
+  <section class="card"><h3>Apparence</h3><p class="sec">Thème</p><div style="display:flex;gap:8px;flex-wrap:wrap">${["light:Clair", "dark:Sombre", "system:Automatique"].map(x => { const [k, l] = x.split(":"); return `<button type="button" class="${mode === k ? "on" : ""}" data-theme-set="${k}">${l}</button>`; }).join("")}</div>
+  <p class="sec" style="margin-top:14px">Couleur principale</p><div style="display:flex;gap:8px;flex-wrap:wrap">${ch("accent", "nuit", '<span class="sw2"><span class="dot" style="background:#2f62d6"></span>Ciel nuit</span>', p.accent)}${ch("accent", "bois", '<span class="sw2"><span class="dot" style="background:#c8864a"></span>Bois</span>', p.accent)}${ch("accent", "vert", '<span class="sw2"><span class="dot" style="background:#3f8f6b"></span>Vert</span>', p.accent)}</div>
+  <p class="sec" style="margin-top:14px">Taille du texte</p><div style="display:flex;gap:8px;flex-wrap:wrap">${ch("font", "petit", "Petit", p.font)}${ch("font", "normal", "Normal", p.font)}${ch("font", "grand", "Grand", p.font)}</div>
+  <div style="margin-top:10px">${chk("calm", "Réduire les animations")}</div><p class="muted" style="margin:6px 0 0">Ces choix sont mémorisés sur cet appareil.</p></section>
+
+  <section class="card"><h3>Notifications</h3><p class="muted" style="margin:0 0 8px">État : ${perm === "granted" ? "activées sur cet appareil" : perm === "denied" ? "bloquées dans ton navigateur (à réautoriser dans les réglages du site)" : perm === "indisponible" ? "non prises en charge ici" : "pas encore activées"}. Elles arrivent seulement quand le site est ouvert.</p>
+  ${chk("courses", "Rappel avant chaque cours")}${chk("exos", "Rappel des exercices à faire")}${chk("exams", "Rappel la veille des examens")}${chk("summary", "Résumé quotidien des exercices restants")}
+  <div class="f"><div><label for="sa">Heure du résumé</label><input id="sa" type="time" value="${p.summaryAt}" data-pv="summaryAt"></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="pri" data-a="notif" type="button">Activer les notifications</button><button data-a="testnotif" type="button">Envoyer un test</button></div></section>
+
+  <section class="card"><h3>Compte et sécurité</h3><p class="muted" style="margin:0">Connecté avec : ${esc(session.user.email)}</p>
+  <div class="f"><div class="full"><label for="ne">Nouvelle adresse e-mail</label><input id="ne" type="email" autocomplete="email"></div><div class="full"><button data-a="saveemail" type="button">Changer l'adresse e-mail</button></div>
+  <div class="full"><label for="np2">Nouveau mot de passe (8 caractères minimum)</label><input id="np2" type="password" autocomplete="new-password"></div><div class="full"><button class="pri" data-a="savepw" type="button">Changer le mot de passe</button></div>
+  <div class="full"><button data-a="logout" type="button">Se déconnecter</button></div><div class="full"><button data-a="logoutall" type="button">Se déconnecter de tous mes appareils</button></div></div></section>
+
+  <section class="card"><h3>Mes données</h3><p class="muted" style="margin:0 0 10px">Télécharge tes informations, ou repars de zéro. La suppression du compte lui-même se fait pour l'instant depuis Supabase.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button data-a="csv" type="button">Relevé de notes (tableur)</button><button data-a="export" type="button">Exporter toutes mes données</button><button data-a="resetprefs" type="button">Réinitialiser les préférences</button><button data-a="wipe" type="button" style="color:var(--warn)">Effacer mes données d'étude</button></div></section>
+
+  <section class="card"><h3>À propos</h3><p style="margin:0"><b>Bakus Academy</b></p><p class="muted" style="margin:4px 0 0">Ton espace pour organiser tes études, suivre tes notes et viser la première place. Tes données sont privées : toi seul peux les consulter.</p></section>
   </div>`;
 }
 function vWork() {
@@ -237,7 +263,7 @@ function render() {
 const val = id => $(id).value.trim();
 async function act(a) {
   const uid = session.user.id;
-  if (a === "logout") { await sb.auth.signOut(); return; }
+  if (a === "logout") { if (!confirm("Es-tu sûr de vouloir te déconnecter ?")) return; await sb.auth.signOut(); return; }
   if (a === "addsess") { const m = parseInt(val("sm")); if (!(m > 0)) return toast("Durée invalide."); await ok(sb.from("study_sessions").insert({duration_minutes: m, subject_id: val("ss") || null})); }
   else if (a === "saveprof") {
     const t = parseFloat(val("pt")); if (isNaN(t) || t < 0 || t > 20) return toast("La moyenne cible doit être entre 0 et 20.");
@@ -267,6 +293,21 @@ async function act(a) {
   }
   else if (a === "addassign") { if (!val("at")) return toast("Entre un intitulé."); await ok(sb.from("assignments").insert({title: val("at"), subject_id: val("as") || null, due_at: val("ad") ? new Date(val("ad") + "T23:59").toISOString() : null})); }
   else if (a === "addexam") { if (!val("et") || !val("ed")) return toast("Intitulé et date requis."); await ok(sb.from("exams").insert({title: val("et"), subject_id: val("es") || null, exam_at: new Date(val("ed")).toISOString()})); }
+  else if (a === "savegoal") {
+    const h = parseFloat(val("gh")); if (isNaN(h) || h < 0 || h > 100) return toast("Entre un nombre d'heures entre 0 et 100.");
+    const m = Math.round(h * 60), g = D.goals.find(x => x.period === "semaine" && x.title === "Révision hebdomadaire");
+    if (g) await ok(sb.from("goals").update({target_value: m}).eq("id", g.id)); else await ok(sb.from("goals").insert({title: "Révision hebdomadaire", period: "semaine", target_value: m}));
+  }
+  else if (a === "saveemail") { const em = val("ne"); if (!em) return toast("Entre la nouvelle adresse."); await ok(sb.auth.updateUser({email: em}, {emailRedirectTo: location.origin + location.pathname})); return toast("Un e-mail de confirmation a été envoyé. Clique sur le lien pour valider le changement."); }
+  else if (a === "logoutall") { if (!confirm("Te déconnecter de tous tes appareils ?")) return; await sb.auth.signOut({scope: "global"}); return; }
+  else if (a === "resetprefs") { try { localStorage.removeItem(PREFS_KEY); } catch (e) {} applyPrefs(); toast("Préférences réinitialisées."); return render(); }
+  else if (a === "csv") {
+    const f2 = n => n == null ? "" : n.toFixed(2).replace(".", ","), rows = [["Matière", "Coefficient", "Moyenne sur 20", "Notes"]];
+    D.subjects.forEach(x => rows.push([x.name, x.coefficient, f2(subjAvg(x.id)), D.grades.filter(g => g.subject_id === x.id).map(g => KINDS[g.kind] + " " + g.score).join(" | ")]));
+    rows.push(["Moyenne générale", "", f2(general()), ""]);
+    const csv = "\ufeff" + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(";")).join("\n");
+    const l = document.createElement("a"); l.href = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"})); l.download = "releve-de-notes.csv"; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 5000); return;
+  }
   else if (a === "testnotif") { await notify("Bakus Academy", "Notification de test", "t" + Date.now()); return; }
   else if (a === "savepw") { const p = val("np2"); if (p.length < 8) return toast("8 caractères minimum."); await ok(sb.auth.updateUser({password: p})); $("np2").value = ""; return toast("Mot de passe modifié."); }
   else if (a === "export") {
@@ -277,7 +318,7 @@ async function act(a) {
     if (!confirm("Effacer toutes tes matières, notes, cours, devoirs, examens, exercices et documents ? Cette action est définitive.")) return;
     if ((prompt("Pour confirmer, tape EFFACER en majuscules.") || "").trim() !== "EFFACER") return toast("Effacement annulé.");
     const paths = D.docs.map(d => d.storage_path); if (paths.length) await sb.storage.from("documents").remove(paths);
-    for (const t of ["documents", "exercises", "exams", "assignments", "schedule_entries", "study_sessions", "subjects"]) await ok(sb.from(t).delete().neq("id", "00000000-0000-0000-0000-000000000000"));
+    for (const t of ["documents", "exercises", "exams", "assignments", "schedule_entries", "study_sessions", "goals", "subjects"]) await ok(sb.from(t).delete().neq("id", "00000000-0000-0000-0000-000000000000"));
     toast("Tes données d'étude ont été effacées."); await load(); return render();
   }
   else if (a === "adddoc") {
@@ -288,6 +329,11 @@ async function act(a) {
   }
   toast("Enregistré."); await load(); render();
 }
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.pb) setPref(t.dataset.pb, t.checked);
+  if (t.dataset.pv) setPref(t.dataset.pv, t.type === "number" ? (parseFloat(t.value) || 0) : t.value);
+});
 document.addEventListener("click", async e => {
   const t = e.target.closest("button,[data-tab]"); if (!t) return; const d = t.dataset;
   try {
@@ -296,6 +342,7 @@ document.addEventListener("click", async e => {
     if (d.a) return act(d.a);
     if (d.del) { const [tb, id] = d.del.split(":"); if (!confirm("Supprimer cet élément ?")) return; await ok(sb.from(tb).delete().eq("id", id)); await load(); return render(); }
     if (d.st) { const [id, s] = d.st.split(":"); await ok(sb.from("assignments").update({status: s === "a_faire" ? "en_cours" : s === "en_cours" ? "rendu" : "a_faire"}).eq("id", id)); await load(); return render(); }
+    if (d.pref) { const [k, v] = d.pref.split(":"); setPref(k, v); return render(); }
     if (d.themeSet) { applyTheme(d.themeSet, true); return render(); }
     if (d.editsched) { editSched = d.editsched; render(); return window.scrollTo(0, 0); }
     if (d.ex) { const [id, dn] = d.ex.split(":"); await ok(sb.from("exercises").update({done: dn !== "true"}).eq("id", id)); await load(); return render(); }
@@ -311,6 +358,17 @@ const dark = () => r.getAttribute("data-theme") ? r.getAttribute("data-theme") =
 const ts = () => tb.textContent = dark() ? "Mode clair" : "Mode sombre";
 tb.onclick = () => { const n = dark() ? "light" : "dark"; r.setAttribute("data-theme", n); try { localStorage.setItem("bakus_theme", n); } catch (e) {} ts(); }; ts();
 
+const PREFS_KEY = "bakus_prefs", PREF_DEF = {courses: true, exos: true, exams: true, summary: false, summaryAt: "20:00", weak: 10, accent: "nuit", font: "normal", calm: false};
+function prefs() { try { return Object.assign({}, PREF_DEF, JSON.parse(localStorage.getItem(PREFS_KEY) || "{}")); } catch (e) { return Object.assign({}, PREF_DEF); } }
+function setPref(k, v) { const p = prefs(); p[k] = v; try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch (e) {} applyPrefs(); }
+function applyPrefs() {
+  const p = prefs(), r = document.documentElement;
+  r.style.fontSize = {petit: "14px", normal: "16px", grand: "18px"}[p.font] || "16px";
+  r.classList.toggle("calm", !!p.calm);
+  if (p.accent === "bois" || p.accent === "vert") r.setAttribute("data-accent", p.accent); else r.removeAttribute("data-accent");
+}
+applyPrefs();
+
 async function notify(title, body, key) {
   try { if (localStorage.getItem("bk_" + key)) return; localStorage.setItem("bk_" + key, "1"); } catch (e) {}
   toast(title + " : " + body);
@@ -325,16 +383,22 @@ async function askNotif() {
 }
 function checkReminders() {
   if (!session || recovery) return;
-  const now = new Date(), mins = Number(D.profile.reminder_minutes ?? 30), wd = now.getDay() || 7;
-  D.sched.filter(e => e.weekday === wd).forEach(e => {
+  const p = prefs(), now = new Date(), mins = Number(D.profile.reminder_minutes ?? 30), wd = now.getDay() || 7;
+  if (p.courses) D.sched.filter(e => e.weekday === wd).forEach(e => {
     const [h, m] = e.start_time.split(":"), st = new Date(now); st.setHours(+h, +m, 0, 0);
     const diff = (st - now) / 60000;
     if (diff > 0 && diff <= mins) notify("Cours dans " + Math.ceil(diff) + " min", (e.title || subjName(e.subject_id) || "Cours") + (e.room ? ", salle " + e.room : ""), "c" + e.id + now.toDateString());
   });
-  D.exos.filter(x => !x.done).forEach(x => {
+  if (p.exos) D.exos.filter(x => !x.done).forEach(x => {
     const due = x.due_at ? new Date(x.due_at) : null, t = x.remind_at ? new Date(x.remind_at) : (due ? new Date(due.getTime() - 86400000) : null);
     if (t && now >= t && (!due || now <= new Date(due.getTime() + 86400000))) notify("Exercice à faire", x.title + (subjName(x.subject_id) ? " (" + subjName(x.subject_id) + ")" : ""), "x" + x.id + (x.remind_at || ""));
   });
+  if (p.exams) D.exams.forEach(e => { const h = (new Date(e.exam_at) - now) / 3600000; if (h > 0 && h <= 24) notify("Examen dans moins de 24 h", e.title + (subjName(e.subject_id) ? " (" + subjName(e.subject_id) + ")" : ""), "e" + e.id); });
+  if (p.summary) {
+    const [h, m] = p.summaryAt.split(":"), t = new Date(now); t.setHours(+h, +m, 0, 0);
+    const n = D.exos.filter(x => !x.done).length;
+    if (now >= t && n > 0) notify("Résumé du jour", n + " exercice(s) restant(s) à faire.", "s" + now.toDateString());
+  }
 }
 setInterval(checkReminders, 30000);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
