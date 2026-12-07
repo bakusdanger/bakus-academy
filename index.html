@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bakus Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg1:#fbf4ea;--bg2:#e9f1fb;--surface:rgba(255,255,255,.76);--ink:#2a1d14;--muted:#7a6454;--wood:#b5733a;--wood-d:#5a3418;--sky:#6fa3d9;--line:rgba(90,52,24,.14);--shadow:0 10px 30px rgba(90,52,24,.12);--warn:#c4552f;--input:rgba(255,255,255,.92)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#1a1412;--bg2:#12202f;--surface:rgba(40,30,26,.7);--ink:#f5ebe0;--muted:#b9a592;--wood:#d9955a;--sky:#8fbbea;--line:rgba(232,201,166,.16);--shadow:0 10px 30px rgba(0,0,0,.4);--warn:#f0845d;--input:rgba(20,15,13,.7)}}
+:root[data-theme="dark"]{--bg1:#1a1412;--bg2:#12202f;--surface:rgba(40,30,26,.7);--ink:#f5ebe0;--muted:#b9a592;--wood:#d9955a;--sky:#8fbbea;--line:rgba(232,201,166,.16);--shadow:0 10px 30px rgba(0,0,0,.4);--warn:#f0845d;--input:rgba(20,15,13,.7)}
+*{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:linear-gradient(135deg,var(--bg1),var(--bg2)) fixed;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0}h3{font-size:19px;margin-bottom:8px}
+.wrap{max-width:1040px;margin:0 auto;padding:18px 16px 70px}
+.logo{font:700 19px Fraunces,Georgia,serif;letter-spacing:.14em}
+button,input,select,textarea{font:inherit;color:var(--ink)}
+button{cursor:pointer;border:1px solid var(--line);background:var(--surface);padding:8px 15px;border-radius:999px;transition:transform .2s}
+button:hover{transform:translateY(-2px)}
+button.pri{background:linear-gradient(120deg,var(--wood-d),var(--wood));color:#fff;border:0}
+button.on{background:var(--wood);color:#fff;border:0}
+input,select,textarea{background:var(--input);border:1px solid var(--line);border-radius:12px;padding:9px 11px;width:100%;min-width:0}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:3px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:18px;backdrop-filter:blur(14px);animation:rise .4s both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.nav{display:flex;gap:6px;overflow-x:auto;margin-bottom:16px;padding-bottom:4px}.nav button{white-space:nowrap}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.hero{background:linear-gradient(120deg,var(--wood-d),var(--wood) 60%,var(--sky));color:#fff;border:0;margin-bottom:14px}
+.hero small{opacity:.85;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+.big{font:700 38px Fraunces,Georgia,serif}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .6s}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.f{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin-top:10px}.f .full{grid-column:1/-1}
+.muted{color:var(--muted);font-size:14px}.x{padding:2px 10px;font-size:13px}
+.tag{font-size:12px;padding:1px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.msg{padding:10px 14px;border-radius:16px;margin:8px 0;max-width:88%;white-space:pre-wrap;word-wrap:break-word}
+.msg.user{background:var(--wood);color:#fff;margin-left:auto}.msg.assistant{background:var(--input);border:1px solid var(--line)}
+#chat{max-height:52vh;overflow-y:auto}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--wood-d);color:#fff;padding:10px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .3s;max-width:90vw;z-index:9}
+#toast.show{opacity:1}
+.av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--line)}
+.hide{display:none!important}
+#auth{min-height:85vh;display:grid;place-items:center}#auth .card{max-width:430px;width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section id="auth"><div class="card" id="authbox"></div></section>
+<main id="app" class="hide">
+ <div class="top"><span class="logo">BAKUS ACADEMY</span><span><button id="theme" type="button">Mode sombre</button> <button data-a="logout" type="button">Déconnexion</button></span></div>
+ <nav class="nav" id="nav"></nav>
+ <div id="view"></div>
+</main>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+// ====== CONFIGURATION : à remplacer si le projet Supabase change ======
+const SUPABASE_URL = "https://bmvnvecxjtzltgvmuefa.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Kajtxfo1PdrGryPwbIEuqA_3Tc-m1iy";
+// =====================================================================
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => n == null ? "--" : n.toFixed(2).replace(".", ",");
+const DAYS = ["", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+const KINDS = {devoir: "Devoir", tp: "TP", controle_continu: "Contrôle continu", examen: "Examen"};
+const TABS = [["home","Accueil"],["subjects","Matières et notes"],["planning","Emploi du temps"],["work","Devoirs et examens"],["library","Bibliothèque"]];
+let D = {}, tab = "home", session = null, recovery = false, authMode = "login";
+
+function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 3800); }
+async function ok(p) { const r = await p; if (r.error) { toast(r.error.message); throw r.error; } return r.data; }
+const opts = (list, sel) => list.map(s => `<option value="${s.id}" ${s.id === sel ? "selected" : ""}>${esc(s.name)}</option>`).join("");
+const subjName = id => (D.subjects.find(s => s.id === id) || {}).name || "";
+
+// ---------- AUTH ----------
+function drawAuth() {
+  const b = $("authbox");
+  if (recovery) {
+    b.innerHTML = `<div class="logo">BAKUS ACADEMY</div><h2 style="margin:12px 0 4px">Nouveau mot de passe</h2><div class="f"><div class="full"><label for="np">Nouveau mot de passe (8 caractères minimum)</label><input id="np" type="password" autocomplete="new-password"></div><div class="full"><button class="pri" data-a="setpw" type="button">Enregistrer</button></div></div>`;
+    return;
+  }
+  const su = authMode === "signup";
+  b.innerHTML = `<div class="logo">BAKUS ACADEMY</div><h1 style="margin:12px 0 4px;font-size:28px">${su ? "Créer mon compte" : "Content de te revoir."}</h1>
+  <p class="muted">Ton espace personnel pour viser la première place.</p><div class="f">
+  ${su ? `<div class="full"><label for="an">Prénom et nom</label><input id="an" autocomplete="name"></div>` : ""}
+  <div class="full"><label for="ae">Adresse e-mail</label><input id="ae" type="email" autocomplete="email"></div>
+  <div class="full"><label for="ap">Mot de passe</label><input id="ap" type="password" autocomplete="${su ? "new-password" : "current-password"}"></div>
+  <div class="full"><button class="pri" data-a="${su ? "signup" : "login"}" type="button">${su ? "S'inscrire" : "Se connecter"}</button></div>
+  <div><button data-a="switch" type="button">${su ? "J'ai déjà un compte" : "Créer un compte"}</button></div>
+  ${su ? "" : `<div><button data-a="forgot" type="button">Mot de passe oublié</button></div>`}</div>`;
+}
+async function authAct(a) {
+  const email = ($("ae") || {}).value?.trim(), pw = ($("ap") || {}).value;
+  if (a === "switch") { authMode = authMode === "login" ? "signup" : "login"; return drawAuth(); }
+  if (a === "forgot") {
+    if (!email) return toast("Entre ton adresse e-mail d'abord.");
+    await ok(sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname}));
+    return toast("Un e-mail de réinitialisation vient d'être envoyé.");
+  }
+  if (a === "setpw") {
+    const p = $("np").value; if (p.length < 8) return toast("8 caractères minimum.");
+    await ok(sb.auth.updateUser({password: p})); recovery = false; toast("Mot de passe modifié."); return boot();
+  }
+  if (!email || !pw) return toast("Remplis l'e-mail et le mot de passe.");
+  if (a === "login") { await ok(sb.auth.signInWithPassword({email, password: pw})); return; }
+  const name = $("an").value.trim(); if (!name) return toast("Entre ton nom.");
+  if (pw.length < 8) return toast("Mot de passe : 8 caractères minimum.");
+  const d = await ok(sb.auth.signUp({email, password: pw, options: {data: {full_name: name}, emailRedirectTo: location.origin + location.pathname}}));
+  if (!d.session) toast("Compte créé. Vérifie ta boîte mail pour confirmer, puis connecte-toi.");
+}
+
+// ---------- DONNÉES ----------
+async function load() {
+  const T = (t, o) => { let q = sb.from(t).select("*"); if (o) q = q.order(o); return q; };
+  const [profile, subjects, rules, grades, sched, assigns, exams, docs, sess] = await Promise.all([
+    ok(sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle()), ok(T("subjects", "name")), ok(T("grade_rules")), ok(T("grades", "created_at")),
+    ok(T("schedule_entries", "start_time")), ok(T("assignments", "due_at")), ok(T("exams", "exam_at")), ok(T("documents", "created_at")), ok(T("study_sessions", "started_at"))]);
+  D = {profile: profile || {}, subjects, rules, grades, sched, assigns, exams, docs, sess};
+  if (D.profile.avatar_path) { const r = await sb.storage.from("avatars").createSignedUrl(D.profile.avatar_path, 3600); D.avatar = r.data?.signedUrl; }
+}
+function subjAvg(id) {
+  const g = D.grades.filter(x => x.subject_id === id); if (!g.length) return null;
+  const byK = {}; g.forEach(x => (byK[x.kind] = byK[x.kind] || []).push(Number(x.score)));
+  let n = 0, d = 0;
+  for (const k in byK) { const r = D.rules.find(r => r.subject_id === id && r.kind === k); const w = r ? Number(r.weight) : 1; n += w * byK[k].reduce((a, b) => a + b, 0) / byK[k].length; d += w; }
+  return d ? n / d : null;
+}
+function general() { let n = 0, d = 0; D.subjects.forEach(s => { const a = subjAvg(s.id); if (a != null) { n += a * Number(s.coefficient); d += Number(s.coefficient); } }); return d ? n / d : null; }
+
+// ---------- VUES ----------
+function nav() { $("nav").innerHTML = TABS.map(([k, l]) => `<button type="button" class="${k === tab ? "on" : ""}" data-tab="${k}">${l}</button>`).join(""); }
+const list = (items, empty) => items.length ? items.join("") : `<p class="muted">${empty}</p>`;
+
+function vHome() {
+  const m = general(), t = Number(D.profile.target_average || 16), now = new Date(), wd = now.getDay() || 7;
+  const today = D.sched.filter(e => e.weekday === wd);
+  const nextEx = D.exams.filter(e => new Date(e.exam_at) >= now).slice(0, 3);
+  const todo = D.assigns.filter(a => a.status !== "rendu").slice(0, 4);
+  const weak = D.subjects.map(s => ({n: s.name, a: subjAvg(s.id)})).filter(x => x.a != null).sort((a, b) => a.a - b.a).slice(0, 3);
+  const weekStart = new Date(now); weekStart.setDate(now.getDate() - wd + 1); weekStart.setHours(0, 0, 0, 0);
+  const mins = D.sess.filter(s => new Date(s.started_at) >= weekStart).reduce((a, s) => a + s.duration_minutes, 0);
+  return `<div style="display:flex;gap:12px;align-items:center;margin-bottom:6px">${D.avatar ? `<img class="av" src="${esc(D.avatar)}" alt="">` : ""}<h1 style="font-size:clamp(26px,5vw,38px)">Bonjour ${esc((D.profile.full_name || "").split(" ")[0])}.</h1></div>
+  <p class="muted" style="margin:0 0 14px">${now.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long", year: "numeric"})}</p>
+  <section class="card hero"><small>Objectif major</small><div class="big">${m == null ? "Aucune note" : fmt(m) + " / 20"}</div><div class="bar"><i style="width:${m == null ? 0 : Math.min(100, m / t * 100)}%"></i></div>
+  <div>${m == null ? `Enregistre tes notes pour suivre ta progression vers ${fmt(t)} / 20.` : m >= t ? "Objectif atteint, continue ainsi." : `Il te manque ${fmt(t - m)} point(s) pour atteindre ${fmt(t)} / 20.`}</div></section>
+  <div class="grid">
+  <section class="card"><h3>Emploi du temps du jour</h3>${list(today.map(e => `<div class="row"><span>${esc(e.title || subjName(e.subject_id))} <span class="tag">${esc(e.room || "")}</span></span><span>${e.start_time.slice(0, 5)} - ${e.end_time.slice(0, 5)}</span></div>`), "Aucun cours enregistré pour aujourd'hui.")}</section>
+  <section class="card"><h3>Devoirs à rendre</h3>${list(todo.map(a => `<div class="row"><span>${esc(a.title)}</span><span class="muted">${a.due_at ? new Date(a.due_at).toLocaleDateString("fr-FR") : ""}</span></div>`), "Aucun devoir en attente.")}</section>
+  <section class="card"><h3>Examens à venir</h3>${list(nextEx.map(e => `<div class="row"><span>${esc(e.title)}</span><span class="muted">${new Date(e.exam_at).toLocaleString("fr-FR", {dateStyle: "short", timeStyle: "short"})}</span></div>`), "Aucun examen à venir.")}</section>
+  <section class="card"><h3>Matières à améliorer</h3>${list(weak.map(x => `<div class="row"><span>${esc(x.n)}</span><span style="color:${x.a < 10 ? "var(--warn)" : "var(--muted)"}">${fmt(x.a)}</span></div>`), "Apparaîtra après tes premières notes.")}</section>
+  <section class="card"><h3>Temps de révision</h3><div class="big" style="font-size:30px">${Math.floor(mins / 60)} h ${String(mins % 60).padStart(2, "0")}</div><p class="muted" style="margin:0">cette semaine</p>
+  <div class="f"><div><label for="sm">Minutes</label><input id="sm" type="number" min="1" value="30"></div><div><label for="ss">Matière</label><select id="ss"><option value="">Aucune</option>${opts(D.subjects)}</select></div><div class="full"><button class="pri" data-a="addsess" type="button">Ajouter une séance</button></div></div></section>
+  <section class="card"><h3>Mon profil</h3><div class="f"><div><label for="pn">Nom</label><input id="pn" value="${esc(D.profile.full_name)}"></div><div><label for="pt">Moyenne cible</label><input id="pt" type="number" min="0" max="20" step="0.01" value="${t}"></div>
+  <div class="full"><label for="pf">Photo de profil</label><input id="pf" type="file" accept="image/*"></div><div class="full"><button class="pri" data-a="saveprof" type="button">Enregistrer le profil</button></div></div></section></div>`;
+}
+function vSubjects() {
+  const recent = D.grades.slice(-6).reverse();
+  return `<div class="grid"><section class="card"><h3>Matières</h3>${list(D.subjects.map(s => `<div class="row"><span>${esc(s.name)} <span class="tag">coef ${s.coefficient}</span></span><span>${fmt(subjAvg(s.id))} <button class="x" data-del="subjects:${s.id}" type="button">Supprimer</button></span></div>`), "Aucune matière. Ajoute la première ci-dessous.")}
+  <div class="f"><div><label for="sn">Nom</label><input id="sn" placeholder="Algorithmique"></div><div><label for="sc">Coefficient</label><input id="sc" type="number" min="0.5" step="0.5" value="2"></div>
+  <div class="full muted">Pondération des notes dans la matière, en pourcentage (modifiable selon ton établissement) :</div>
+  <div><label for="w1">Devoirs</label><input id="w1" type="number" min="0" value="10"></div><div><label for="w2">TP</label><input id="w2" type="number" min="0" value="10"></div>
+  <div><label for="w3">Contrôle continu</label><input id="w3" type="number" min="0" value="20"></div><div><label for="w4">Examen</label><input id="w4" type="number" min="0" value="60"></div>
+  <div class="full"><button class="pri" data-a="addsubj" type="button">Ajouter la matière</button></div></div></section>
+  <section class="card"><h3>Enregistrer une note</h3><div class="f"><div class="full"><label for="gs">Matière</label><select id="gs">${opts(D.subjects)}</select></div>
+  <div><label for="gk">Type</label><select id="gk">${Object.entries(KINDS).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></div><div><label for="gv">Note sur 20</label><input id="gv" type="number" min="0" max="20" step="0.25"></div>
+  <div class="full"><label for="gt">Intitulé (facultatif)</label><input id="gt"></div><div class="full"><button class="pri" data-a="addgrade" type="button">Enregistrer la note</button></div></div>
+  <div style="margin-top:10px">${recent.map(g => `<div class="row"><span>${esc(subjName(g.subject_id))} <span class="tag">${KINDS[g.kind]}</span></span><span>${fmt(Number(g.score))} <button class="x" data-del="grades:${g.id}" type="button">Retirer</button></span></div>`).join("")}</div></section></div>`;
+}
+function vPlanning() {
+  return `<div class="grid"><section class="card"><h3>Ajouter un cours</h3><div class="f"><div class="full"><label for="ps">Matière</label><select id="ps"><option value="">Autre</option>${opts(D.subjects)}</select></div>
+  <div class="full"><label for="pti">Intitulé (facultatif)</label><input id="pti"></div><div><label for="pd">Jour</label><select id="pd">${DAYS.slice(1).map((d, i) => `<option value="${i + 1}">${d}</option>`).join("")}</select></div><div><label for="pr">Salle</label><input id="pr"></div>
+  <div><label for="p1">Début</label><input id="p1" type="time"></div><div><label for="p2">Fin</label><input id="p2" type="time"></div><div class="full"><button class="pri" data-a="addsched" type="button">Ajouter au planning</button></div></div></section>
+  <section class="card"><h3>Semaine</h3>${DAYS.slice(1).map((d, i) => { const es = D.sched.filter(e => e.weekday === i + 1); return es.length ? `<div style="margin-bottom:8px"><b>${d}</b>${es.map(e => `<div class="row"><span>${e.start_time.slice(0, 5)} - ${e.end_time.slice(0, 5)} ${esc(e.title || subjName(e.subject_id))} <span class="tag">${esc(e.room || "")}</span></span><button class="x" data-del="schedule_entries:${e.id}" type="button">Retirer</button></div>`).join("")}</div>` : ""; }).join("") || '<p class="muted">Aucun cours enregistré.</p>'}</section></div>`;
+}
+function vWork() {
+  return `<div class="grid"><section class="card"><h3>Devoirs</h3>${list(D.assigns.map(a => `<div class="row"><span>${esc(a.title)} <span class="tag">${esc(subjName(a.subject_id))}</span> <span class="muted">${a.due_at ? new Date(a.due_at).toLocaleDateString("fr-FR") : ""}</span></span><span><button class="x" data-st="${a.id}:${a.status}" type="button">${a.status === "a_faire" ? "Commencer" : a.status === "en_cours" ? "Rendu" : "Rouvrir"}</button> <button class="x" data-del="assignments:${a.id}" type="button">Retirer</button></span></div>`), "Aucun devoir.")}
+  <div class="f"><div class="full"><label for="at">Intitulé</label><input id="at"></div><div><label for="as">Matière</label><select id="as"><option value="">Aucune</option>${opts(D.subjects)}</select></div><div><label for="ad">Date limite</label><input id="ad" type="date"></div><div class="full"><button class="pri" data-a="addassign" type="button">Ajouter le devoir</button></div></div></section>
+  <section class="card"><h3>Examens</h3>${list(D.exams.map(e => `<div class="row"><span>${esc(e.title)} <span class="tag">${esc(subjName(e.subject_id))}</span> <span class="muted">${new Date(e.exam_at).toLocaleString("fr-FR", {dateStyle: "short", timeStyle: "short"})}</span></span><button class="x" data-del="exams:${e.id}" type="button">Retirer</button></div>`), "Aucun examen.")}
+  <div class="f"><div class="full"><label for="et">Intitulé</label><input id="et"></div><div><label for="es">Matière</label><select id="es"><option value="">Aucune</option>${opts(D.subjects)}</select></div><div><label for="ed">Date et heure</label><input id="ed" type="datetime-local"></div><div class="full"><button class="pri" data-a="addexam" type="button">Ajouter l'examen</button></div></div></section></div>`;
+}
+function vLibrary() {
+  const q = ($("lq") || {}).value?.toLowerCase() || "";
+  const docs = D.docs.filter(d => (d.title + " " + d.category + " " + subjName(d.subject_id)).toLowerCase().includes(q)).reverse();
+  return `<div class="grid"><section class="card"><h3>Ajouter un document</h3><div class="f"><div class="full"><label for="lf">Fichier (PDF, image, Word, présentation)</label><input id="lf" type="file"></div>
+  <div class="full"><label for="lt">Titre</label><input id="lt"></div><div><label for="ls">Matière</label><select id="ls"><option value="">Aucune</option>${opts(D.subjects)}</select></div>
+  <div><label for="lc">Catégorie</label><select id="lc">${["cours", "exercice", "sujet d'examen", "fiche de révision", "présentation", "document important"].map(c => `<option>${c}</option>`).join("")}</select></div><div class="full"><button class="pri" data-a="adddoc" type="button">Importer</button></div></div></section>
+  <section class="card"><h3>Mes documents</h3><input id="lq" placeholder="Rechercher par titre, matière ou catégorie" value="${esc(q)}" data-search="1">
+  <div id="dl">${list(docs.map(d => `<div class="row"><span>${esc(d.title)} <span class="tag">${esc(d.category)}</span> <span class="tag">${esc(subjName(d.subject_id))}</span></span><span><button class="x" data-open="${d.id}" type="button">Ouvrir</button> <button class="x" data-deldoc="${d.id}" type="button">Supprimer</button></span></div>`), "Aucun document.")}</div></section></div>`;
+}
+function render() {
+  nav(); const v = $("view");
+  v.innerHTML = tab === "home" ? vHome() : tab === "subjects" ? vSubjects() : tab === "planning" ? vPlanning() : tab === "work" ? vWork() : vLibrary();
+}
+
+// ---------- ACTIONS ----------
+const val = id => $(id).value.trim();
+async function act(a) {
+  const uid = session.user.id;
+  if (a === "logout") { await sb.auth.signOut(); return; }
+  if (a === "addsess") { const m = parseInt(val("sm")); if (!(m > 0)) return toast("Durée invalide."); await ok(sb.from("study_sessions").insert({duration_minutes: m, subject_id: val("ss") || null})); }
+  else if (a === "saveprof") {
+    const t = parseFloat(val("pt")); if (isNaN(t) || t < 0 || t > 20) return toast("La moyenne cible doit être entre 0 et 20.");
+    const upd = {full_name: val("pn"), target_average: t}, f = $("pf").files[0];
+    if (f) { if (f.size > 3 * 1024 * 1024) return toast("Photo trop lourde (3 Mo maximum)."); const p = uid + "/avatar-" + Date.now() + "." + (f.name.split(".").pop() || "jpg").toLowerCase(); await ok(sb.storage.from("avatars").upload(p, f, {upsert: true})); upd.avatar_path = p; }
+    await ok(sb.from("profiles").update(upd).eq("id", uid));
+  }
+  else if (a === "addsubj") {
+    const n = val("sn"), c = parseFloat(val("sc")); if (!n || !(c > 0)) return toast("Nom et coefficient valides requis.");
+    const s = await ok(sb.from("subjects").insert({name: n, coefficient: c}).select().single());
+    const w = ["w1", "w2", "w3", "w4"].map(i => Math.max(0, parseFloat(val(i)) || 0));
+    await ok(sb.from("grade_rules").insert(["devoir", "tp", "controle_continu", "examen"].map((k, i) => ({subject_id: s.id, kind: k, weight: w[i]}))));
+  }
+  else if (a === "addgrade") { const v = parseFloat(val("gv")), s = val("gs"); if (!s) return toast("Ajoute d'abord une matière."); if (isNaN(v) || v < 0 || v > 20) return toast("La note doit être entre 0 et 20."); await ok(sb.from("grades").insert({subject_id: s, kind: val("gk"), score: v, title: val("gt") || null})); }
+  else if (a === "addsched") { if (!val("p1") || !val("p2") || val("p2") <= val("p1")) return toast("Horaires invalides."); await ok(sb.from("schedule_entries").insert({subject_id: val("ps") || null, title: val("pti") || null, weekday: +val("pd"), start_time: val("p1"), end_time: val("p2"), room: val("pr") || null})); }
+  else if (a === "addassign") { if (!val("at")) return toast("Entre un intitulé."); await ok(sb.from("assignments").insert({title: val("at"), subject_id: val("as") || null, due_at: val("ad") ? new Date(val("ad") + "T23:59").toISOString() : null})); }
+  else if (a === "addexam") { if (!val("et") || !val("ed")) return toast("Intitulé et date requis."); await ok(sb.from("exams").insert({title: val("et"), subject_id: val("es") || null, exam_at: new Date(val("ed")).toISOString()})); }
+  else if (a === "adddoc") {
+    const f = $("lf").files[0]; if (!f) return toast("Choisis un fichier."); if (f.size > 25 * 1024 * 1024) return toast("Fichier trop lourd (25 Mo maximum).");
+    const p = uid + "/" + Date.now() + "-" + f.name.normalize("NFD").replace(/[^\w.\-]+/g, "_");
+    await ok(sb.storage.from("documents").upload(p, f));
+    await ok(sb.from("documents").insert({title: val("lt") || f.name, subject_id: val("ls") || null, category: val("lc"), storage_path: p, mime_type: f.type, size_bytes: f.size}));
+  }
+  toast("Enregistré."); await load(); render();
+}
+document.addEventListener("click", async e => {
+  const t = e.target.closest("button,[data-tab]"); if (!t) return; const d = t.dataset;
+  try {
+    if (d.tab) { tab = d.tab; return render(); }
+    if (d.a && (!session || recovery)) return authAct(d.a);
+    if (d.a) return act(d.a);
+    if (d.del) { const [tb, id] = d.del.split(":"); if (!confirm("Supprimer cet élément ?")) return; await ok(sb.from(tb).delete().eq("id", id)); await load(); return render(); }
+    if (d.st) { const [id, s] = d.st.split(":"); await ok(sb.from("assignments").update({status: s === "a_faire" ? "en_cours" : s === "en_cours" ? "rendu" : "a_faire"}).eq("id", id)); await load(); return render(); }
+    if (d.open) { const doc = D.docs.find(x => x.id === d.open); const r = await ok(sb.storage.from("documents").createSignedUrl(doc.storage_path, 120)); window.open(r.signedUrl, "_blank", "noopener"); }
+    if (d.deldoc) { const doc = D.docs.find(x => x.id === d.deldoc); if (!confirm("Supprimer ce document ?")) return; await ok(sb.storage.from("documents").remove([doc.storage_path])); await ok(sb.from("documents").delete().eq("id", doc.id)); await load(); render(); }
+  } catch (err) { console.error(err); }
+});
+document.addEventListener("input", e => { if (e.target.dataset.search) { const pos = e.target.selectionStart; render(); const i = $("lq"); if (i) { i.focus(); i.setSelectionRange(pos, pos); } } });
+
+const r = document.documentElement, tb = $("theme");
+try { const s = localStorage.getItem("bakus_theme"); if (s) r.setAttribute("data-theme", s); } catch (e) {}
+const dark = () => r.getAttribute("data-theme") ? r.getAttribute("data-theme") === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+const ts = () => tb.textContent = dark() ? "Mode clair" : "Mode sombre";
+tb.onclick = () => { const n = dark() ? "light" : "dark"; r.setAttribute("data-theme", n); try { localStorage.setItem("bakus_theme", n); } catch (e) {} ts(); }; ts();
+
+async function boot() {
+  const logged = !!session && !recovery;
+  $("auth").classList.toggle("hide", logged); $("app").classList.toggle("hide", !logged);
+  if (!logged) return drawAuth();
+  try { await load(); } catch (e) { toast("Chargement impossible. Vérifie que le script SQL a bien été exécuté."); }
+  render();
+}
+sb.auth.onAuthStateChange((ev, s) => { session = s; if (ev === "PASSWORD_RECOVERY") recovery = true; if (ev === "INITIAL_SESSION" || ev === "SIGNED_IN" || ev === "SIGNED_OUT" || ev === "PASSWORD_RECOVERY") setTimeout(boot, 0); });
+</script>
+</body>
+</html>
