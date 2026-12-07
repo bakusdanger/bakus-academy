@@ -69,7 +69,7 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const fmt = n => n == null ? "--" : n.toFixed(2).replace(".", ",");
 const DAYS = ["", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 const KINDS = {devoir: "Devoir", tp: "TP", controle_continu: "Contrôle continu", examen: "Examen"};
-const TABS = [["home","Accueil"],["subjects","Matières et notes"],["planning","Emploi du temps"],["exercises","Exercices"],["work","Devoirs et examens"],["library","Bibliothèque"]];
+const TABS = [["home","Accueil"],["subjects","Matières et notes"],["planning","Emploi du temps"],["exercises","Exercices"],["work","Devoirs et examens"],["library","Bibliothèque"],["settings","Paramètres"]];
 let D = {profile: {}, subjects: [], rules: [], grades: [], sched: [], assigns: [], exams: [], docs: [], sess: [], exos: []}, editSched = null, tab = "home", session = null, recovery = false, authMode = "login";
 
 function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 7000); }
@@ -192,6 +192,27 @@ function vExercises() {
   <div class="full muted">Notifications : ${perm === "granted" ? "activées sur cet appareil" : perm === "denied" ? "bloquées dans ton navigateur" : perm === "indisponible" ? "non prises en charge ici" : "pas encore activées"}. <button class="x" data-a="notif" type="button">Activer</button></div></div></section>
   <section class="card"><h3>À faire (${pend.length})</h3>${list(pend.map(row), "Rien à faire pour le moment.")}<h3 style="margin-top:14px">Terminés</h3>${list(done.map(row), "Aucun exercice terminé.")}</section></div>`;
 }
+function vSettings() {
+  const P = D.profile, mode = document.documentElement.getAttribute("data-theme") || "system";
+  const perm = ("Notification" in window) ? Notification.permission : "indisponible";
+  const tb = (k, l) => `<button type="button" class="${mode === k ? "on" : ""}" data-theme-set="${k}">${l}</button>`;
+  return `<div class="grid">
+  <section class="card"><h3>Profil et études</h3><div class="f"><div class="full"><label for="pn">Nom</label><input id="pn" value="${esc(P.full_name)}"></div>
+  <div class="full"><label for="se">Établissement</label><input id="se" value="${esc(P.establishment)}"></div>
+  <div><label for="sl">Niveau</label><input id="sl" value="${esc(P.level)}"></div><div><label for="st">Filière</label><input id="st" value="${esc(P.track)}"></div>
+  <div><label for="pt">Moyenne cible sur 20</label><input id="pt" type="number" min="0" max="20" step="0.01" value="${P.target_average ?? 16}"></div>
+  <div><label for="pm">Rappel avant cours (minutes)</label><input id="pm" type="number" min="0" max="240" value="${P.reminder_minutes ?? 30}"></div>
+  <div class="full"><label for="pf">Photo de profil</label><input id="pf" type="file" accept="image/*"></div>
+  <div class="full"><button class="pri" data-a="saveprof" type="button">Enregistrer les paramètres</button></div></div></section>
+  <section class="card"><h3>Apparence</h3><p class="muted" style="margin:0 0 10px">Choisis le thème de Bakus Academy.</p><div style="display:flex;gap:8px;flex-wrap:wrap">${tb("light", "Clair")}${tb("dark", "Sombre")}${tb("system", "Automatique")}</div></section>
+  <section class="card"><h3>Notifications</h3><p class="muted" style="margin:0 0 10px">État : ${perm === "granted" ? "activées sur cet appareil" : perm === "denied" ? "bloquées dans ton navigateur (à réautoriser dans les réglages du site)" : perm === "indisponible" ? "non prises en charge ici" : "pas encore activées"}. Elles arrivent seulement quand le site est ouvert.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" data-a="notif" type="button">Activer</button><button data-a="testnotif" type="button">Envoyer un test</button></div></section>
+  <section class="card"><h3>Sécurité</h3><p class="muted" style="margin:0">Compte : ${esc(session.user.email)}</p><div class="f"><div class="full"><label for="np2">Nouveau mot de passe (8 caractères minimum)</label><input id="np2" type="password" autocomplete="new-password"></div>
+  <div class="full"><button class="pri" data-a="savepw" type="button">Changer le mot de passe</button></div><div class="full"><button data-a="logout" type="button">Se déconnecter</button></div></div></section>
+  <section class="card"><h3>Mes données</h3><p class="muted" style="margin:0 0 10px">Exporte une copie de tes informations, ou repars de zéro. La suppression du compte lui-même se fait pour l'instant depuis Supabase.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button data-a="export" type="button">Exporter mes données</button><button data-a="wipe" type="button" style="color:var(--warn)">Effacer mes données d'étude</button></div></section>
+  </div>`;
+}
 function vWork() {
   return `<div class="grid"><section class="card"><h3>Devoirs</h3>${list(D.assigns.map(a => `<div class="row"><span>${esc(a.title)} <span class="tag">${esc(subjName(a.subject_id))}</span> <span class="muted">${a.due_at ? new Date(a.due_at).toLocaleDateString("fr-FR") : ""}</span></span><span><button class="x" data-st="${a.id}:${a.status}" type="button">${a.status === "a_faire" ? "Commencer" : a.status === "en_cours" ? "Rendu" : "Rouvrir"}</button> <button class="x" data-del="assignments:${a.id}" type="button">Retirer</button></span></div>`), "Aucun devoir.")}
   <div class="f"><div class="full"><label for="at">Intitulé</label><input id="at"></div><div><label for="as">Matière</label><select id="as"><option value="">Aucune</option>${opts(D.subjects)}</select></div><div><label for="ad">Date limite</label><input id="ad" type="date"></div><div class="full"><button class="pri" data-a="addassign" type="button">Ajouter le devoir</button></div></div></section>
@@ -209,7 +230,7 @@ function vLibrary() {
 }
 function render() {
   nav(); const v = $("view");
-  v.innerHTML = tab === "home" ? vHome() : tab === "subjects" ? vSubjects() : tab === "planning" ? vPlanning() : tab === "work" ? vWork() : tab === "exercises" ? vExercises() : vLibrary();
+  v.innerHTML = tab === "home" ? vHome() : tab === "subjects" ? vSubjects() : tab === "planning" ? vPlanning() : tab === "work" ? vWork() : tab === "exercises" ? vExercises() : tab === "settings" ? vSettings() : vLibrary();
 }
 
 // ---------- ACTIONS ----------
@@ -221,6 +242,7 @@ async function act(a) {
   else if (a === "saveprof") {
     const t = parseFloat(val("pt")); if (isNaN(t) || t < 0 || t > 20) return toast("La moyenne cible doit être entre 0 et 20.");
     const upd = {full_name: val("pn"), target_average: t, reminder_minutes: Math.min(240, Math.max(0, parseInt(val("pm")) || 0))}, f = $("pf").files[0];
+    if ($("se")) { upd.establishment = val("se"); upd.level = val("sl"); upd.track = val("st"); }
     if (f) { if (f.size > 3 * 1024 * 1024) return toast("Photo trop lourde (3 Mo maximum)."); const p = uid + "/avatar-" + Date.now() + "." + (f.name.split(".").pop() || "jpg").toLowerCase(); await ok(sb.storage.from("avatars").upload(p, f, {upsert: true})); upd.avatar_path = p; }
     await ok(sb.from("profiles").upsert({id: uid, ...upd}));
   }
@@ -245,6 +267,19 @@ async function act(a) {
   }
   else if (a === "addassign") { if (!val("at")) return toast("Entre un intitulé."); await ok(sb.from("assignments").insert({title: val("at"), subject_id: val("as") || null, due_at: val("ad") ? new Date(val("ad") + "T23:59").toISOString() : null})); }
   else if (a === "addexam") { if (!val("et") || !val("ed")) return toast("Intitulé et date requis."); await ok(sb.from("exams").insert({title: val("et"), subject_id: val("es") || null, exam_at: new Date(val("ed")).toISOString()})); }
+  else if (a === "testnotif") { await notify("Bakus Academy", "Notification de test", "t" + Date.now()); return; }
+  else if (a === "savepw") { const p = val("np2"); if (p.length < 8) return toast("8 caractères minimum."); await ok(sb.auth.updateUser({password: p})); $("np2").value = ""; return toast("Mot de passe modifié."); }
+  else if (a === "export") {
+    const data = {exporte_le: new Date().toISOString(), profil: D.profile, matieres: D.subjects, ponderations: D.rules, notes: D.grades, emploi_du_temps: D.sched, devoirs: D.assigns, examens: D.exams, exercices: D.exos, documents: D.docs, seances_revision: D.sess};
+    const l = document.createElement("a"); l.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type: "application/json"})); l.download = "bakus-academy-donnees.json"; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 5000); return;
+  }
+  else if (a === "wipe") {
+    if (!confirm("Effacer toutes tes matières, notes, cours, devoirs, examens, exercices et documents ? Cette action est définitive.")) return;
+    if ((prompt("Pour confirmer, tape EFFACER en majuscules.") || "").trim() !== "EFFACER") return toast("Effacement annulé.");
+    const paths = D.docs.map(d => d.storage_path); if (paths.length) await sb.storage.from("documents").remove(paths);
+    for (const t of ["documents", "exercises", "exams", "assignments", "schedule_entries", "study_sessions", "subjects"]) await ok(sb.from(t).delete().neq("id", "00000000-0000-0000-0000-000000000000"));
+    toast("Tes données d'étude ont été effacées."); await load(); return render();
+  }
   else if (a === "adddoc") {
     const f = $("lf").files[0]; if (!f) return toast("Choisis un fichier."); if (f.size > 25 * 1024 * 1024) return toast("Fichier trop lourd (25 Mo maximum).");
     const p = uid + "/" + Date.now() + "-" + f.name.normalize("NFD").replace(/[^\w.\-]+/g, "_");
@@ -261,6 +296,7 @@ document.addEventListener("click", async e => {
     if (d.a) return act(d.a);
     if (d.del) { const [tb, id] = d.del.split(":"); if (!confirm("Supprimer cet élément ?")) return; await ok(sb.from(tb).delete().eq("id", id)); await load(); return render(); }
     if (d.st) { const [id, s] = d.st.split(":"); await ok(sb.from("assignments").update({status: s === "a_faire" ? "en_cours" : s === "en_cours" ? "rendu" : "a_faire"}).eq("id", id)); await load(); return render(); }
+    if (d.themeSet) { applyTheme(d.themeSet, true); return render(); }
     if (d.editsched) { editSched = d.editsched; render(); return window.scrollTo(0, 0); }
     if (d.ex) { const [id, dn] = d.ex.split(":"); await ok(sb.from("exercises").update({done: dn !== "true"}).eq("id", id)); await load(); return render(); }
     if (d.open) { const doc = D.docs.find(x => x.id === d.open); const r = await ok(sb.storage.from("documents").createSignedUrl(doc.storage_path, 120)); window.open(r.signedUrl, "_blank", "noopener"); }
@@ -303,6 +339,14 @@ function checkReminders() {
 setInterval(checkReminders, 30000);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
+function applyTheme(mode, persist) {
+  const root = document.documentElement;
+  if (mode === "system") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", mode);
+  try { if (mode === "system") localStorage.removeItem("bakus_theme"); else localStorage.setItem("bakus_theme", mode); } catch (e) {}
+  ts();
+  if (persist && session) sb.from("profiles").upsert({id: session.user.id, theme: mode}).then(() => {});
+}
+
 async function boot() {
   const logged = !!session && !recovery;
   $("auth").classList.toggle("hide", logged); $("app").classList.toggle("hide", !logged);
@@ -311,6 +355,7 @@ async function boot() {
     nav(); $("view").innerHTML = '<div class="card"><h3>Chargement des données impossible</h3><p class="muted">Cause probable : le script SQL n\'a pas été exécuté entièrement dans Supabase (SQL Editor). Message technique :</p><p style="color:var(--warn)">' + esc(e && e.message ? e.message : e) + '</p></div>';
     return;
   }
+  try { if (!localStorage.getItem("bakus_theme") && D.profile.theme && D.profile.theme !== "system") applyTheme(D.profile.theme, false); } catch (e) {}
   render(); checkReminders();
 }
 sb.auth.onAuthStateChange((ev, s) => { session = s; if (ev === "PASSWORD_RECOVERY") recovery = true; if (ev === "INITIAL_SESSION" || ev === "SIGNED_IN" || ev === "SIGNED_OUT" || ev === "PASSWORD_RECOVERY") setTimeout(boot, 0); });
