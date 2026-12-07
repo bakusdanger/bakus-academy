@@ -69,7 +69,7 @@ const fmt = n => n == null ? "--" : n.toFixed(2).replace(".", ",");
 const DAYS = ["", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 const KINDS = {devoir: "Devoir", tp: "TP", controle_continu: "Contrôle continu", examen: "Examen"};
 const TABS = [["home","Accueil"],["subjects","Matières et notes"],["planning","Emploi du temps"],["work","Devoirs et examens"],["library","Bibliothèque"]];
-let D = {}, tab = "home", session = null, recovery = false, authMode = "login";
+let D = {profile: {}, subjects: [], rules: [], grades: [], sched: [], assigns: [], exams: [], docs: [], sess: []}, tab = "home", session = null, recovery = false, authMode = "login";
 
 function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 3800); }
 async function ok(p) { const r = await p; if (r.error) { toast(r.error.message); throw r.error; } return r.data; }
@@ -250,7 +250,10 @@ async function boot() {
   const logged = !!session && !recovery;
   $("auth").classList.toggle("hide", logged); $("app").classList.toggle("hide", !logged);
   if (!logged) return drawAuth();
-  try { await load(); } catch (e) { toast("Chargement impossible. Vérifie que le script SQL a bien été exécuté."); }
+  try { await load(); } catch (e) {
+    nav(); $("view").innerHTML = '<div class="card"><h3>Chargement des données impossible</h3><p class="muted">Cause probable : le script SQL n\'a pas été exécuté entièrement dans Supabase (SQL Editor). Message technique :</p><p style="color:var(--warn)">' + esc(e && e.message ? e.message : e) + '</p></div>';
+    return;
+  }
   render();
 }
 sb.auth.onAuthStateChange((ev, s) => { session = s; if (ev === "PASSWORD_RECOVERY") recovery = true; if (ev === "INITIAL_SESSION" || ev === "SIGNED_IN" || ev === "SIGNED_OUT" || ev === "PASSWORD_RECOVERY") setTimeout(boot, 0); });
