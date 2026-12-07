@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-:root{--bg1:#eaf2ff;--bg2:#c6d8f5;--surface:rgba(255,255,255,.72);--ink:#10204a;--muted:#5d6f98;--wood:#2f62d6;--wood-d:#14275c;--sky:#6fb0f5;--line:rgba(20,39,92,.14);--shadow:0 10px 30px rgba(20,39,92,.14);--warn:#c4452f;--input:rgba(255,255,255,.92);
+:root{--bg1:#eaf2ff;--bg2:#c6d8f5;--surface:rgba(255,255,255,.72);--ink:#10204a;--muted:#5d6f98;--wood:#2f62d6;--wood-d:#14275c;--sky:#6fb0f5;--line:rgba(20,39,92,.14);--shadow:0 10px 30px rgba(20,39,92,.14);--warn:#c4452f;--input:rgba(255,255,255,.92);}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#050a1c;--bg2:#13306b;--surface:rgba(16,26,62,.68);--ink:#eaf0ff;--muted:#9fb0d6;--wood:#6ea0ff;--wood-d:#1b3a8c;--sky:#8fd0ff;--line:rgba(150,180,255,.2);--shadow:0 10px 34px rgba(0,0,0,.45);--warn:#ff8a6b;--input:rgba(6,12,34,.72)}}
 :root[data-theme="dark"]{--bg1:#050a1c;--bg2:#13306b;--surface:rgba(16,26,62,.68);--ink:#eaf0ff;--muted:#9fb0d6;--wood:#6ea0ff;--wood-d:#1b3a8c;--sky:#8fd0ff;--line:rgba(150,180,255,.2);--shadow:0 10px 34px rgba(0,0,0,.45);--warn:#ff8a6b;--input:rgba(6,12,34,.72)}
 *{box-sizing:border-box}
@@ -61,6 +61,11 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:3px}
  <nav class="nav" id="nav"></nav>
  <div id="view"></div>
 </main>
+</div>
+<div id="viewer" class="hide" style="position:fixed;inset:0;z-index:20;background:rgba(3,8,24,.86);display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))">
+ <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px;color:#fff"><b id="vtitle" style="overflow:hidden;text-overflow:ellipsis"></b>
+ <span><a id="vopen" class="x" target="_blank" rel="noopener" style="color:#fff;margin-right:8px">Ouvrir dans un nouvel onglet</a><a id="vdl" class="x" target="_blank" rel="noopener" style="color:#fff;margin-right:8px">Télécharger</a><button class="x" data-a="closeviewer" type="button">Fermer</button></span></div>
+ <div id="vbody" style="flex:1;min-height:0;display:flex;overflow:auto"></div>
 </div>
 <div id="toast" role="status"></div>
 
@@ -252,7 +257,7 @@ function vLibrary() {
   <div class="full"><label for="lt">Titre</label><input id="lt"></div><div><label for="ls">Matière</label><select id="ls"><option value="">Aucune</option>${opts(D.subjects)}</select></div>
   <div><label for="lc">Catégorie</label><select id="lc">${["cours", "exercice", "sujet d'examen", "fiche de révision", "présentation", "document important"].map(c => `<option>${c}</option>`).join("")}</select></div><div class="full"><button class="pri" data-a="adddoc" type="button">Importer</button></div></div></section>
   <section class="card"><h3>Mes documents</h3><input id="lq" placeholder="Rechercher par titre, matière ou catégorie" value="${esc(q)}" data-search="1">
-  <div id="dl">${list(docs.map(d => `<div class="row"><span>${esc(d.title)} <span class="tag">${esc(d.category)}</span> <span class="tag">${esc(subjName(d.subject_id))}</span></span><span><button class="x" data-open="${d.id}" type="button">Ouvrir</button> <button class="x" data-deldoc="${d.id}" type="button">Supprimer</button></span></div>`), "Aucun document.")}</div></section></div>`;
+  <div id="dl">${list(docs.map(d => `<div class="row"><span>${esc(d.title)} <span class="tag">${esc(d.category)}</span> <span class="tag">${esc(subjName(d.subject_id))}</span> <span class="muted">${new Date(d.created_at).toLocaleDateString("fr-FR")}${d.size_bytes ? " , " + (d.size_bytes > 1048576 ? (d.size_bytes / 1048576).toFixed(1) + " Mo" : Math.max(1, Math.round(d.size_bytes / 1024)) + " Ko") : ""}</span></span><span><button class="x" data-open="${d.id}" type="button">Ouvrir</button> <button class="x" data-deldoc="${d.id}" type="button">Supprimer</button></span></div>`), "Aucun document.")}</div></section></div>`;
 }
 function render() {
   nav(); const v = $("view");
@@ -263,6 +268,7 @@ function render() {
 const val = id => $(id).value.trim();
 async function act(a) {
   const uid = session.user.id;
+  if (a === "closeviewer") { $("viewer").classList.add("hide"); $("vbody").innerHTML = ""; return; }
   if (a === "logout") { if (!confirm("Es-tu sûr de vouloir te déconnecter ?")) return; await sb.auth.signOut(); return; }
   if (a === "addsess") { const m = parseInt(val("sm")); if (!(m > 0)) return toast("Durée invalide."); await ok(sb.from("study_sessions").insert({duration_minutes: m, subject_id: val("ss") || null})); }
   else if (a === "saveprof") {
@@ -346,7 +352,7 @@ document.addEventListener("click", async e => {
     if (d.themeSet) { applyTheme(d.themeSet, true); return render(); }
     if (d.editsched) { editSched = d.editsched; render(); return window.scrollTo(0, 0); }
     if (d.ex) { const [id, dn] = d.ex.split(":"); await ok(sb.from("exercises").update({done: dn !== "true"}).eq("id", id)); await load(); return render(); }
-    if (d.open) { const doc = D.docs.find(x => x.id === d.open); const r = await ok(sb.storage.from("documents").createSignedUrl(doc.storage_path, 120)); window.open(r.signedUrl, "_blank", "noopener"); }
+    if (d.open) return showDoc(D.docs.find(x => x.id === d.open));
     if (d.deldoc) { const doc = D.docs.find(x => x.id === d.deldoc); if (!confirm("Supprimer ce document ?")) return; await ok(sb.storage.from("documents").remove([doc.storage_path])); await ok(sb.from("documents").delete().eq("id", doc.id)); await load(); render(); }
   } catch (err) { console.error(err); try { await load(); render(); } catch (e2) {} }
 });
@@ -403,6 +409,15 @@ function checkReminders() {
 setInterval(checkReminders, 30000);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
+async function showDoc(doc) {
+  const path = doc.storage_path, a = await ok(sb.storage.from("documents").createSignedUrl(path, 3600)), b = await ok(sb.storage.from("documents").createSignedUrl(path, 3600, {download: true}));
+  const u = a.signedUrl, low = path.toLowerCase();
+  $("vtitle").textContent = doc.title; $("vopen").href = u; $("vdl").href = b.signedUrl;
+  $("vbody").innerHTML = /\.(png|jpe?g|webp|gif)$/.test(low) ? `<img src="${esc(u)}" alt="${esc(doc.title)}" style="max-width:100%;max-height:100%;margin:auto;border-radius:12px">`
+    : /\.pdf$/.test(low) ? `<iframe src="${esc(u)}" title="${esc(doc.title)}" style="flex:1;width:100%;border:0;border-radius:12px;background:#fff"></iframe>`
+    : `<div class="card" style="margin:auto;max-width:420px">Aperçu non disponible pour ce format (Word, présentation...). Utilise « Télécharger » pour l'ouvrir sur ton appareil.</div>`;
+  $("viewer").classList.remove("hide");
+}
 function applyTheme(mode, persist) {
   const root = document.documentElement;
   if (mode === "system") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", mode);
