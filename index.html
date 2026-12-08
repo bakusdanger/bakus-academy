@@ -58,6 +58,29 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:3px}
 .tt{position:absolute;border:0;border-radius:10px;color:#fff;text-align:left;padding:4px 7px;font-size:12px;line-height:1.25;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
 .tt:hover{transform:none;filter:brightness(1.12)}.tt b{display:block;font-size:13px}
 .th{padding:8px 4px;text-align:center;font-weight:600;font-size:14px;border-bottom:1px solid var(--line)}
+.fi{width:38px;height:38px;flex:0 0 38px;border-radius:10px;display:inline-grid;place-items:center;color:#fff;font:700 11px Inter,sans-serif;letter-spacing:.04em}
+.fi.big{width:68px;height:68px;border-radius:16px;font-size:16px}
+.drop{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;padding:18px;border:2px dashed var(--line);border-radius:16px;cursor:pointer;margin:6px 0 4px;transition:border-color .2s,background .2s}.drop:hover{border-color:var(--wood);background:rgba(111,160,255,.08)}
+.tb{display:grid;gap:8px;grid-template-columns:minmax(180px,2fr) repeat(4,minmax(120px,1fr));align-items:center;margin-bottom:6px}
+.tb .x{justify-self:start}.seg{display:inline-flex;gap:4px}
+@media (max-width:900px){.tb{grid-template-columns:1fr 1fr}.tb input{grid-column:1/-1}}
+.lt{width:100%;border-collapse:collapse}.lt th{text-align:left;font-size:13px;color:var(--muted);padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.lt td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}.lt tr:hover td{background:rgba(111,160,255,.06)}.lt tr.sel td{background:rgba(111,160,255,.14)}
+.lt input[type=checkbox],.gck{width:auto;padding:0}
+.nm{display:flex;align-items:center;gap:10px;min-width:200px}
+.acts{display:flex;flex-wrap:wrap;gap:4px}
+.th2{background:none!important;border:0!important;padding:0!important;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;border-radius:0!important}.th2:hover{transform:none;color:var(--ink)}
+@media (max-width:760px){.hs{display:none}}
+.fgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin:8px 0}
+.fold{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--input)}
+.foldmain{display:flex;gap:10px;align-items:center;text-align:left;border:0!important;background:none!important;padding:0!important;flex:1;min-width:0}
+.ggrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.gc{position:relative;display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--input)}.gc.sel{outline:2px solid var(--wood)}
+.gck{position:absolute;top:10px;left:10px;z-index:1}
+.gth{height:110px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:var(--line)}.gth img{width:100%;height:100%;object-fit:cover}
+.gn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gm{display:flex;gap:4px;flex-wrap:wrap}
+.bulk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-radius:14px;background:var(--input);border:1px solid var(--wood);margin:8px 0}.bulk select{width:auto}
+.crumbs{margin-bottom:6px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -74,6 +97,7 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:3px}
  <span><a id="vopen" class="x" target="_blank" rel="noopener" style="color:#fff;margin-right:8px">Ouvrir dans un nouvel onglet</a><a id="vdl" class="x" target="_blank" rel="noopener" style="color:#fff;margin-right:8px">Télécharger</a><button class="x" data-a="closeviewer" type="button">Fermer</button></span></div>
  <div id="vbody" style="flex:1;min-height:0;display:flex;overflow:auto"></div>
 </div>
+<div id="dlg" class="hide" style="position:fixed;inset:0;z-index:25;background:rgba(3,8,24,.7);display:grid;place-items:center;padding:16px"><div class="card" id="dlgbox" style="width:100%;max-width:460px"></div></div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -88,7 +112,7 @@ const fmt = n => n == null ? "--" : n.toFixed(2).replace(".", ",");
 const DAYS = ["", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 const KINDS = {devoir: "Devoir", tp: "TP", controle_continu: "Contrôle continu", examen: "Examen"};
 const TABS = [["home","Accueil"],["subjects","Matières et notes"],["planning","Emploi du temps"],["exercises","Exercices"],["work","Devoirs et examens"],["library","Bibliothèque"],["ai","Bakus AI"],["settings","Paramètres"]];
-let D = {profile: {}, subjects: [], rules: [], grades: [], sched: [], assigns: [], exams: [], docs: [], sess: [], exos: [], goals: []}, editSched = null, tab = "home", session = null, recovery = false, authMode = "login";
+let D = {profile: {}, subjects: [], rules: [], grades: [], sched: [], assigns: [], exams: [], docs: [], sess: [], exos: [], goals: [], folders: [], foldersOk: false, thumbs: {}}, editSched = null, tab = "home", session = null, recovery = false, authMode = "login";
 
 function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 7000); }
 async function ok(p) { const r = await p; if (r.error) { toast(r.error.message); const b = $("errbar"); if (b) { b.innerHTML = "<b>Erreur :</b> " + esc(r.error.message) + " <button class=\"x\" data-a=\"closeerr\" type=\"button\">Fermer</button>"; b.classList.remove("hide"); } throw r.error; } return r.data; }
@@ -135,10 +159,10 @@ async function authAct(a) {
 // ---------- DONNÉES ----------
 async function load() {
   const T = (t, o) => { let q = sb.from(t).select("*"); if (o) q = q.order(o); return q; };
-  const [profile, subjects, rules, grades, sched, assigns, exams, docs, sess, exos, goals] = await Promise.all([
+  const [profile, subjects, rules, grades, sched, assigns, exams, docs, sess, exos, goals, fr] = await Promise.all([
     ok(sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle()), ok(T("subjects", "name")), ok(T("grade_rules")), ok(T("grades", "created_at")),
-    ok(T("schedule_entries", "start_time")), ok(T("assignments", "due_at")), ok(T("exams", "exam_at")), ok(T("documents", "created_at")), ok(T("study_sessions", "started_at")), ok(T("exercises", "due_at")), ok(T("goals"))]);
-  D = {profile: profile || {}, subjects, rules, grades, sched, assigns, exams, docs, sess, exos, goals};
+    ok(T("schedule_entries", "start_time")), ok(T("assignments", "due_at")), ok(T("exams", "exam_at")), ok(T("documents", "created_at")), ok(T("study_sessions", "started_at")), ok(T("exercises", "due_at")), ok(T("goals")), sb.from("doc_folders").select("*").order("name")]);
+  D = {profile: profile || {}, subjects, rules, grades, sched, assigns, exams, docs, sess, exos, goals, folders: fr.error ? [] : fr.data, foldersOk: !fr.error, thumbs: (D && D.thumbs) || {}, thumbTried: (D && D.thumbTried) || new Set()};
   if (D.profile.avatar_path) { const r = await sb.storage.from("avatars").createSignedUrl(D.profile.avatar_path, 3600); D.avatar = r.data?.signedUrl; }
 }
 function subjAvg(id) {
@@ -329,18 +353,95 @@ function vWork() {
   <section class="card"><h3>Examens</h3>${list(D.exams.map(e => `<div class="row"><span>${esc(e.title)} <span class="tag">${esc(subjName(e.subject_id))}</span> <span class="muted">${new Date(e.exam_at).toLocaleString("fr-FR", {dateStyle: "short", timeStyle: "short"})}</span></span><button class="x" data-del="exams:${e.id}" type="button">Retirer</button></div>`), "Aucun examen.")}
   <div class="f"><div class="full"><label for="et">Intitulé</label><input id="et"></div><div><label for="es">Matière</label><select id="es"><option value="">Aucune</option>${opts(D.subjects)}</select></div><div><label for="ed">Date et heure</label><input id="ed" type="datetime-local"></div><div class="full"><button class="pri" data-a="addexam" type="button">Ajouter l'examen</button></div></div></section></div>`;
 }
+const LCATS = ["Cours", "Exercices", "Devoirs", "Travaux pratiques", "Examens", "Fiches de révision", "Autres"];
+const STD = [["Réseaux informatiques", "reseau"], ["Systèmes d'exploitation", "systemes"], ["Algorithmique", "algo"], ["Langage C", "langage c"], ["Architecture des ordinateurs", "architecture"], ["Électricité", "electricite"], ["Électronique analogique", "electronique"], ["Bases de données", "bases de donnees"], ["Technologies web", "techno"]];
+const BADGE = {pdf: ["#e0453a", "PDF"], doc: ["#2f62d6", "DOC"], docx: ["#2f62d6", "DOC"], ppt: ["#d6772f", "PPT"], pptx: ["#d6772f", "PPT"], xls: ["#2a9d8f", "XLS"], xlsx: ["#2a9d8f", "XLS"], csv: ["#2a9d8f", "CSV"], png: ["#8e5bd6", "IMG"], jpg: ["#8e5bd6", "IMG"], jpeg: ["#8e5bd6", "IMG"], webp: ["#8e5bd6", "IMG"], gif: ["#8e5bd6", "IMG"], txt: ["#6b7a99", "TXT"], md: ["#6b7a99", "TXT"], zip: ["#6b7a99", "ZIP"]};
+const L = {q: "", subj: "", cat: "", fmt: "", sort: "date", dir: -1, view: "table", folder: null, sel: new Set(), editId: null};
+const nrm = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const extOf = d => { const m = /\.([a-z0-9]+)$/i.exec(d.storage_path || ""); return m ? m[1].toLowerCase() : ""; };
+const isImg = e => ["png", "jpg", "jpeg", "webp", "gif"].includes(e);
+const fmtSize = b => !b ? "--" : b >= 1073741824 ? (b / 1073741824).toFixed(2).replace(".", ",") + " Go" : b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " Mo" : Math.max(1, Math.round(b / 1024)) + " Ko";
+const badge = (ext, big) => { const b = BADGE[ext] || ["#6b7a99", (ext || "FICHIER").slice(0, 4).toUpperCase()]; return `<span class="fi${big ? " big" : ""}" style="background:${b[0]}">${b[1]}</span>`; };
+function catOf(d) { const c = nrm(d.category); if (c.startsWith("cours")) return "Cours"; if (c.startsWith("exerc")) return "Exercices"; if (c.startsWith("devoir")) return "Devoirs"; if (c.startsWith("travaux") || c === "tp") return "Travaux pratiques"; if (c.startsWith("examen") || c.startsWith("sujet")) return "Examens"; if (c.startsWith("fiche")) return "Fiches de révision"; return "Autres"; }
+const fById = id => (D.folders || []).find(f => f.id === id);
+function fPath(id) { const p = []; let f = fById(id), g = 0; while (f && g++ < 20) { p.unshift(f.name); f = fById(f.parent_id); } return p.join(" / "); }
+function fOptions(sel) { const l = (D.folders || []).map(f => ({id: f.id, path: fPath(f.id)})).sort((a, b) => a.path.localeCompare(b.path, "fr")); return '<option value="">Racine (aucun dossier)</option>' + l.map(f => `<option value="${f.id}" ${f.id === sel ? "selected" : ""}>${esc(f.path)}</option>`).join(""); }
+function descendants(id) { const out = [id]; (D.folders || []).filter(f => f.parent_id === id).forEach(f => out.push(...descendants(f.id))); return out; }
+function libDocs() {
+  const q = nrm(L.q), filtering = !!(q || L.subj || L.cat || L.fmt);
+  let list = D.docs.filter(d => filtering ? true : (d.folder_id || null) === L.folder);
+  if (q) list = list.filter(d => nrm(d.title + " " + subjName(d.subject_id) + " " + catOf(d) + " " + extOf(d)).includes(q));
+  if (L.subj) list = list.filter(d => L.subj === "_none" ? !d.subject_id : d.subject_id === L.subj);
+  if (L.cat) list = list.filter(d => catOf(d) === L.cat);
+  if (L.fmt) list = list.filter(d => extOf(d) === L.fmt);
+  const key = {name: d => nrm(d.title), subject: d => nrm(subjName(d.subject_id)), cat: d => catOf(d), fmt: d => extOf(d), size: d => d.size_bytes || 0, date: d => d.created_at || ""}[L.sort] || (d => d.created_at || "");
+  list.sort((a, b) => { const x = key(a), y = key(b); return (typeof x === "number" ? x - y : String(x).localeCompare(String(y), "fr")) * L.dir; });
+  return {list, filtering};
+}
 function vLibrary() {
-  const q = ($("lq") || {}).value?.toLowerCase() || "";
-  const docs = D.docs.filter(d => (d.title + " " + d.category + " " + subjName(d.subject_id)).toLowerCase().includes(q)).reverse();
-  return `<div class="grid"><section class="card"><h3>Ajouter un document</h3><div class="f"><div class="full"><label for="lf">Fichier (PDF, image, Word, présentation)</label><input id="lf" type="file"></div>
-  <div class="full"><label for="lt">Titre</label><input id="lt"></div><div><label for="ls">Matière</label><select id="ls"><option value="">Aucune</option>${opts(D.subjects)}</select></div>
-  <div><label for="lc">Catégorie</label><select id="lc">${["cours", "exercice", "sujet d'examen", "fiche de révision", "présentation", "document important"].map(c => `<option>${c}</option>`).join("")}</select></div><div class="full"><button class="pri" data-a="adddoc" type="button">Importer</button></div></div></section>
-  <section class="card"><h3>Mes documents</h3><input id="lq" placeholder="Rechercher par titre, matière ou catégorie" value="${esc(q)}" data-search="1">
-  <div id="dl">${list(docs.map(d => `<div class="row"><span>${esc(d.title)} <span class="tag">${esc(d.category)}</span> <span class="tag">${esc(subjName(d.subject_id))}</span> <span class="muted">${new Date(d.created_at).toLocaleDateString("fr-FR")}${d.size_bytes ? " , " + (d.size_bytes > 1048576 ? (d.size_bytes / 1048576).toFixed(1) + " Mo" : Math.max(1, Math.round(d.size_bytes / 1024)) + " Ko") : ""}</span></span><span><button class="x" data-open="${d.id}" type="button">Ouvrir</button> <button class="x" data-deldoc="${d.id}" type="button">Supprimer</button></span></div>`), "Aucun document.")}</div></section></div>`;
+  const used = D.docs.reduce((a, d) => a + (d.size_bytes || 0), 0), pct = Math.min(100, used / 1073741824 * 100);
+  const missing = STD.filter(([n, k]) => !D.subjects.some(s => nrm(s.name).includes(k)));
+  const fmts = [...new Set(D.docs.map(extOf).filter(Boolean))].sort();
+  const dest = L.folder ? fPath(L.folder) : "Racine";
+  const sels = [["date", "Date d'ajout"], ["name", "Nom"], ["size", "Taille"], ["fmt", "Type"], ["subject", "Matière"], ["cat", "Catégorie"]];
+  return `<section class="card"><div class="top" style="margin:0 0 10px"><div><h3 style="margin:0">Bibliothèque</h3><span class="muted">${D.docs.length} document${D.docs.length > 1 ? "s" : ""} , ${used ? fmtSize(used) : "0 Ko"} utilisés</span></div>
+  <div style="min-width:190px"><div class="bar" style="background:var(--line);margin:0 0 4px"><i style="width:${pct}%;background:var(--wood)"></i></div><span class="muted" style="font-size:12px">Repère : 1 Go (plan gratuit Supabase)</span></div></div>
+  ${D.foldersOk ? "" : '<p class="muted" style="color:var(--warn)">Les dossiers sont désactivés : exécute <b>campus_library.sql</b> dans Supabase (SQL Editor) pour les activer.</p>'}
+  ${missing.length ? `<p class="muted">Matières de ta filière pas encore créées : ${missing.map(m => esc(m[0])).join(", ")}. <button class="x" data-a="stdsubj" type="button">Les créer</button></p>` : ""}
+  <label class="drop" for="lf"><b>Importer des documents</b><span id="lfn" class="muted">Glisse tes fichiers ici ou clique pour les choisir</span></label><input id="lf" type="file" multiple style="display:none">
+  <div class="f"><div><label for="ls">Matière</label><select id="ls"><option value="">Aucune</option>${opts(D.subjects)}</select></div><div><label for="lc">Catégorie</label><select id="lc">${LCATS.map(c => `<option>${c}</option>`).join("")}</select></div>
+  <div class="full muted">Dossier de destination : ${esc(dest)}</div><div class="full"><button class="pri" data-a="adddoc" type="button">Importer</button></div></div></section>
+  <section class="card" style="margin-top:14px"><div class="tb"><input data-lf="q" placeholder="Rechercher un document" value="${esc(L.q)}" aria-label="Rechercher">
+  <select data-lf="subj" aria-label="Matière"><option value="">Toutes les matières</option>${opts(D.subjects, L.subj)}<option value="_none" ${L.subj === "_none" ? "selected" : ""}>Sans matière</option></select>
+  <select data-lf="cat" aria-label="Catégorie"><option value="">Toutes les catégories</option>${LCATS.map(c => `<option ${c === L.cat ? "selected" : ""}>${c}</option>`).join("")}</select>
+  <select data-lf="fmt" aria-label="Format"><option value="">Tous les formats</option>${fmts.map(f => `<option value="${f}" ${f === L.fmt ? "selected" : ""}>${f.toUpperCase()}</option>`).join("")}</select>
+  <select data-lf="sort" aria-label="Trier par">${sels.map(([k, l]) => `<option value="${k}" ${k === L.sort ? "selected" : ""}>Trier : ${l}</option>`).join("")}</select>
+  <button class="x" id="ldirb" data-a="ldir" type="button">${L.dir > 0 ? "Croissant" : "Décroissant"}</button>
+  <span class="seg"><button type="button" class="x ${L.view === "table" ? "on" : ""}" data-view="table">Tableau</button><button type="button" class="x ${L.view === "grid" ? "on" : ""}" data-view="grid">Grille</button></span>
+  <button class="x" data-a="newfolder" type="button">Nouveau dossier</button></div><div id="lres"></div></section>`;
+}
+function drawLib() {
+  const el = $("lres"); if (!el) return;
+  [...L.sel].forEach(id => { if (!D.docs.some(d => d.id === id)) L.sel.delete(id); });
+  const {list, filtering} = libDocs(), sel = L.sel;
+  const folders = filtering ? [] : (D.folders || []).filter(f => (f.parent_id || null) === L.folder).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  let crumbs = "";
+  if (!filtering && D.foldersOk) { const chain = []; let f = fById(L.folder), g = 0; while (f && g++ < 20) { chain.unshift(f); f = fById(f.parent_id); } crumbs = `<div class="crumbs"><button class="x" data-lfold="" type="button">Bibliothèque</button>${chain.map(f => ` / <button class="x" data-lfold="${f.id}" type="button">${esc(f.name)}</button>`).join("")}</div>`; }
+  const fold = folders.map(f => { const n = D.docs.filter(d => descendants(f.id).includes(d.folder_id)).length; return `<div class="fold"><button class="foldmain" data-lfold="${f.id}" type="button"><span class="fi" style="background:#c8864a">DOS</span><span><b>${esc(f.name)}</b><br><span class="muted">${n} document${n > 1 ? "s" : ""}</span></span></button><span class="acts"><button class="x" data-renfolder="${f.id}" type="button">Renommer</button><button class="x" data-delfolder="${f.id}" type="button">Supprimer</button></span></div>`; }).join("");
+  const bulk = sel.size ? `<div class="bulk"><b>${sel.size} sélectionné${sel.size > 1 ? "s" : ""}</b>${D.foldersOk ? `<select id="mvto">${fOptions(null)}</select><button class="pri x" data-a="bulkmove" type="button">Déplacer</button>` : ""}<button class="x" data-a="bulkdel" type="button" style="color:var(--warn)">Supprimer</button><button class="x" data-a="selclear" type="button">Désélectionner</button></div>` : "";
+  const info = `<p class="muted" style="margin:8px 0">${filtering ? `${list.length} résultat${list.length > 1 ? "s" : ""} sur ${D.docs.length} (tous dossiers confondus)` : `${list.length} document${list.length > 1 ? "s" : ""} dans ce dossier`}</p>`;
+  const acts = d => `<div class="acts"><button class="x" data-open="${d.id}" type="button">Aperçu</button><button class="x" data-dl="${d.id}" type="button">Télécharger</button><button class="x" data-edit="${d.id}" type="button">Modifier</button><button class="x" data-deldoc="${d.id}" type="button" style="color:var(--warn)">Supprimer</button></div>`;
+  const sb2 = (k, l) => `<button class="th2" data-sortby="${k}" type="button">${l}${L.sort === k ? (L.dir > 0 ? " ↑" : " ↓") : ""}</button>`;
+  let body;
+  if (!list.length) body = `<p class="muted" style="padding:14px 0">${filtering ? "Aucun document ne correspond à ta recherche." : D.docs.length ? "Ce dossier ne contient aucun document." : "Ta bibliothèque est vide. Importe ton premier document ci-dessus."}</p>`;
+  else if (L.view === "grid") body = `<div class="ggrid">${list.map(d => { const th = D.thumbs && D.thumbs[d.id]; return `<div class="gc ${sel.has(d.id) ? "sel" : ""}"><input type="checkbox" class="gck" data-sel="${d.id}" ${sel.has(d.id) ? "checked" : ""} aria-label="Sélectionner"><div class="gth">${th ? `<img src="${esc(th)}" alt="">` : badge(extOf(d), true)}</div><b class="gn" title="${esc(d.title)}">${esc(d.title)}</b><div class="gm">${d.subject_id ? `<span class="tag">${esc(subjName(d.subject_id))}</span>` : ""}<span class="tag">${catOf(d)}</span></div><span class="muted" style="font-size:12px">${fmtSize(d.size_bytes)} , ${new Date(d.created_at).toLocaleDateString("fr-FR")}</span>${acts(d)}</div>`; }).join("")}</div>`;
+  else body = `<div style="overflow-x:auto"><table class="lt"><thead><tr><th><input type="checkbox" data-selall="1" ${list.every(d => sel.has(d.id)) ? "checked" : ""} aria-label="Tout sélectionner"></th><th>${sb2("name", "Nom du fichier")}</th><th>${sb2("subject", "Matière")}</th><th class="hs">${sb2("cat", "Catégorie")}</th><th class="hs">${sb2("fmt", "Format")}</th><th class="hs">${sb2("size", "Taille")}</th><th class="hs">${sb2("date", "Ajouté le")}</th><th>Actions</th></tr></thead><tbody>${list.map(d => { const e = extOf(d); return `<tr class="${sel.has(d.id) ? "sel" : ""}"><td><input type="checkbox" data-sel="${d.id}" ${sel.has(d.id) ? "checked" : ""} aria-label="Sélectionner"></td><td><div class="nm">${badge(e)}<span><b>${esc(d.title)}</b>${filtering && d.folder_id ? `<br><span class="muted">${esc(fPath(d.folder_id))}</span>` : ""}</span></div></td><td>${d.subject_id ? `<span class="tag">${esc(subjName(d.subject_id))}</span>` : '<span class="muted">--</span>'}</td><td class="hs">${catOf(d)}</td><td class="hs">${esc(e.toUpperCase() || "--")}</td><td class="hs">${fmtSize(d.size_bytes)}</td><td class="hs">${new Date(d.created_at).toLocaleDateString("fr-FR")}</td><td>${acts(d)}</td></tr>`; }).join("")}</tbody></table></div>`;
+  el.innerHTML = crumbs + (fold ? `<div class="fgrid">${fold}</div>` : "") + info + bulk + body;
+  if (L.view === "grid") loadThumbs(list);
+}
+async function loadThumbs(list) {
+  D.thumbTried = D.thumbTried || new Set(); D.thumbs = D.thumbs || {};
+  const need = list.filter(d => isImg(extOf(d)) && !D.thumbs[d.id] && !D.thumbTried.has(d.id)).slice(0, 60);
+  if (!need.length) return; need.forEach(d => D.thumbTried.add(d.id));
+  try {
+    const r = await sb.storage.from("documents").createSignedUrls(need.map(d => d.storage_path), 3600);
+    (r.data || []).forEach(x => { const d = need.find(n => n.storage_path === x.path); if (d && x.signedUrl) D.thumbs[d.id] = x.signedUrl; });
+  } catch (e) {}
+  if (tab === "library" && L.view === "grid") drawLib();
+}
+function openEdit(id) {
+  const d = D.docs.find(x => x.id === id); if (!d) return; L.editId = id;
+  $("dlgbox").innerHTML = `<h3>Modifier le document</h3><p class="muted" style="margin:0">Le nom affiché change ; le fichier stocké reste intact.</p><div class="f"><div class="full"><label for="em-t">Nom</label><input id="em-t" value="${esc(d.title)}"></div>
+  <div class="full"><label for="em-s">Matière</label><select id="em-s"><option value="">Aucune</option>${opts(D.subjects, d.subject_id)}</select></div>
+  <div><label for="em-c">Catégorie</label><select id="em-c">${LCATS.map(c => `<option ${c === catOf(d) ? "selected" : ""}>${c}</option>`).join("")}</select></div>
+  ${D.foldersOk ? `<div><label for="em-f">Dossier</label><select id="em-f">${fOptions(d.folder_id || null)}</select></div>` : ""}
+  <div class="full"><button class="pri" data-a="saveedit" type="button">Enregistrer</button> <button data-a="closedlg" type="button">Annuler</button></div></div>`;
+  $("dlg").classList.remove("hide");
 }
 function render() {
   nav(); const v = $("view");
   v.innerHTML = tab === "home" ? vHome() : tab === "subjects" ? vSubjects() : tab === "planning" ? vPlanning() : tab === "work" ? vWork() : tab === "exercises" ? vExercises() : tab === "settings" ? vSettings() : tab === "ai" ? '<p class="muted">Chargement...</p>' : vLibrary();
+  if (tab === "library") drawLib();
   if (tab === "ai") vAI().then(h => { if (tab === "ai") { v.innerHTML = h; const c = $("chat"); if (c) c.scrollTop = c.scrollHeight; } }).catch(() => {});
 }
 
@@ -349,6 +450,7 @@ const val = id => $(id).value.trim();
 async function act(a) {
   const uid = session.user.id;
   if (a === "closeviewer") { $("viewer").classList.add("hide"); $("vbody").innerHTML = ""; return; }
+  if (a === "closedlg") { $("dlg").classList.add("hide"); return; }
   if (a === "logout") { if (!confirm("Es-tu sûr de vouloir te déconnecter ?")) return; await sb.auth.signOut(); return; }
   if (a === "addsess") { const m = parseInt(val("sm")); if (!(m > 0)) return toast("Durée invalide."); await ok(sb.from("study_sessions").insert({duration_minutes: m, subject_id: val("ss") || null})); }
   else if (a === "saveprof") {
@@ -407,19 +509,57 @@ async function act(a) {
     if (!confirm("Effacer toutes tes matières, notes, cours, devoirs, examens, exercices et documents ? Cette action est définitive.")) return;
     if ((prompt("Pour confirmer, tape EFFACER en majuscules.") || "").trim() !== "EFFACER") return toast("Effacement annulé.");
     const paths = D.docs.map(d => d.storage_path); if (paths.length) await sb.storage.from("documents").remove(paths);
-    for (const t of ["documents", "exercises", "exams", "assignments", "schedule_entries", "study_sessions", "goals", "subjects"]) await ok(sb.from(t).delete().neq("id", "00000000-0000-0000-0000-000000000000"));
+    for (const t of [...(D.foldersOk ? ["documents", "doc_folders"] : ["documents"]), "exercises", "exams", "assignments", "schedule_entries", "study_sessions", "goals", "subjects"]) await ok(sb.from(t).delete().neq("id", "00000000-0000-0000-0000-000000000000"));
     toast("Tes données d'étude ont été effacées."); await load(); return render();
   }
   else if (a === "adddoc") {
-    const f = $("lf").files[0]; if (!f) return toast("Choisis un fichier."); if (f.size > 25 * 1024 * 1024) return toast("Fichier trop lourd (25 Mo maximum).");
-    const p = uid + "/" + Date.now() + "-" + f.name.normalize("NFD").replace(/[^\w.\-]+/g, "_");
-    await ok(sb.storage.from("documents").upload(p, f));
-    await ok(sb.from("documents").insert({title: val("lt") || f.name, subject_id: val("ls") || null, category: val("lc"), storage_path: p, mime_type: f.type, size_bytes: f.size}));
+    const fs = [...$("lf").files]; if (!fs.length) return toast("Choisis au moins un fichier.");
+    const big = fs.find(f => f.size > 25 * 1024 * 1024); if (big) return toast("« " + big.name + " » dépasse 25 Mo.");
+    let n = 0;
+    for (const f of fs) {
+      toast("Import " + (n + 1) + "/" + fs.length + " : " + f.name);
+      const p = uid + "/" + Date.now() + "-" + n + "-" + f.name.normalize("NFD").replace(/[^\w.\-]+/g, "_");
+      await ok(sb.storage.from("documents").upload(p, f));
+      try { await ok(sb.from("documents").insert({title: f.name, subject_id: val("ls") || null, category: val("lc"), storage_path: p, mime_type: f.type, size_bytes: f.size, ...(D.foldersOk ? {folder_id: L.folder} : {})})); }
+      catch (e) { await sb.storage.from("documents").remove([p]); throw e; }
+      n++;
+    }
+    toast(n + " document(s) importé(s)."); await load(); return render();
+  }
+  else if (a === "ldir") { L.dir = -L.dir; $("ldirb").textContent = L.dir > 0 ? "Croissant" : "Décroissant"; return drawLib(); }
+  else if (a === "selclear") { L.sel.clear(); return drawLib(); }
+  else if (a === "newfolder") {
+    if (!D.foldersOk) return toast("Exécute d'abord campus_library.sql dans Supabase pour activer les dossiers.");
+    const n = (prompt("Nom du nouveau dossier :") || "").trim(); if (!n) return;
+    await ok(sb.from("doc_folders").insert({name: n.slice(0, 80), parent_id: L.folder}));
+  }
+  else if (a === "saveedit") {
+    const t = val("em-t"); if (!t) return toast("Le nom ne peut pas être vide.");
+    const upd = {title: t, subject_id: val("em-s") || null, category: val("em-c")}; if ($("em-f")) upd.folder_id = val("em-f") || null;
+    await ok(sb.from("documents").update(upd).eq("id", L.editId)); $("dlg").classList.add("hide");
+  }
+  else if (a === "bulkmove") {
+    const ids = [...L.sel]; if (!ids.length) return; const to = val("mvto") || null;
+    await ok(sb.from("documents").update({folder_id: to}).in("id", ids)); L.sel.clear(); toast(ids.length + " document(s) déplacé(s)."); await load(); return render();
+  }
+  else if (a === "bulkdel") {
+    const ids = [...L.sel]; if (!ids.length) return;
+    if (!confirm("Supprimer définitivement " + ids.length + " document(s) ? Cette action est irréversible.")) return;
+    await ok(sb.storage.from("documents").remove(D.docs.filter(d => L.sel.has(d.id)).map(d => d.storage_path)));
+    await ok(sb.from("documents").delete().in("id", ids)); L.sel.clear(); toast("Documents supprimés."); await load(); return render();
+  }
+  else if (a === "stdsubj") {
+    const miss = STD.filter(([n, k]) => !D.subjects.some(s => nrm(s.name).includes(k))); if (!miss.length) return;
+    if (!confirm("Créer " + miss.length + " matière(s) avec le coefficient 1 ? Tu pourras ensuite ajuster leurs coefficients.")) return;
+    for (const [n] of miss) await ok(sb.from("subjects").insert({name: n, coefficient: 1}));
   }
   toast("Enregistré."); await load(); render();
 }
 document.addEventListener("change", e => {
   const t = e.target;
+  if (t.id === "lf") $("lfn").textContent = t.files.length ? t.files.length + " fichier(s) prêt(s) à importer" : "Glisse tes fichiers ici ou clique pour les choisir";
+  if (t.dataset.sel) { if (t.checked) L.sel.add(t.dataset.sel); else L.sel.delete(t.dataset.sel); drawLib(); }
+  if (t.dataset.selall) { libDocs().list.forEach(d => { if (t.checked) L.sel.add(d.id); else L.sel.delete(d.id); }); drawLib(); }
   if (t.dataset.conv) { conv = t.value || null; render(); }
   if (t.dataset.pb) setPref(t.dataset.pb, t.checked);
   if (t.dataset.pv) setPref(t.dataset.pv, t.type === "number" ? (parseFloat(t.value) || 0) : t.value);
@@ -436,11 +576,35 @@ document.addEventListener("click", async e => {
     if (d.themeSet) { applyTheme(d.themeSet, true); return render(); }
     if (d.editsched) { editSched = d.editsched; render(); const pf = $("pform"); return pf && pf.scrollIntoView({behavior: "smooth", block: "start"}); }
     if (d.ex) { const [id, dn] = d.ex.split(":"); await ok(sb.from("exercises").update({done: dn !== "true"}).eq("id", id)); await load(); return render(); }
+    if (d.lfold !== undefined) { L.folder = d.lfold || null; L.sel.clear(); render(); return; }
+    if (d.view) { L.view = d.view; return render(); }
+    if (d.sortby) { if (L.sort === d.sortby) L.dir = -L.dir; else { L.sort = d.sortby; L.dir = (d.sortby === "date" || d.sortby === "size") ? -1 : 1; } return render(); }
+    if (d.edit) return openEdit(d.edit);
+    if (d.dl) {
+      const doc = D.docs.find(x => x.id === d.dl), ext = extOf(doc), nm = doc.title + (ext && !doc.title.toLowerCase().endsWith("." + ext) ? "." + ext : "");
+      const r = await ok(sb.storage.from("documents").createSignedUrl(doc.storage_path, 120, {download: nm}));
+      const l = document.createElement("a"); l.href = r.signedUrl; l.download = nm; document.body.appendChild(l); l.click(); l.remove(); return;
+    }
+    if (d.renfolder) { const f = fById(d.renfolder), n = (prompt("Nouveau nom du dossier :", f.name) || "").trim(); if (!n || n === f.name) return; await ok(sb.from("doc_folders").update({name: n.slice(0, 80)}).eq("id", f.id)); await load(); return render(); }
+    if (d.delfolder) {
+      const f = fById(d.delfolder); if (!confirm("Supprimer le dossier « " + f.name + " » et ses sous-dossiers ? Les documents ne sont pas supprimés : ils reviennent à la racine.")) return;
+      await ok(sb.from("doc_folders").delete().eq("id", f.id)); if (descendants(f.id).includes(L.folder)) L.folder = null; await load(); return render();
+    }
     if (d.open) return showDoc(D.docs.find(x => x.id === d.open));
     if (d.deldoc) { const doc = D.docs.find(x => x.id === d.deldoc); if (!confirm("Supprimer ce document ?")) return; await ok(sb.storage.from("documents").remove([doc.storage_path])); await ok(sb.from("documents").delete().eq("id", doc.id)); await load(); render(); }
   } catch (err) { console.error(err); try { await load(); render(); } catch (e2) {} }
 });
-document.addEventListener("input", e => { if (e.target.dataset.search) { const pos = e.target.selectionStart; render(); const i = $("lq"); if (i) { i.focus(); i.setSelectionRange(pos, pos); } } });
+document.addEventListener("input", e => {
+  const k = e.target.dataset.lf; if (!k) return;
+  L[k] = e.target.value;
+  if (k === "sort") { L.dir = (L.sort === "date" || L.sort === "size") ? -1 : 1; const b = $("ldirb"); if (b) b.textContent = L.dir > 0 ? "Croissant" : "Décroissant"; }
+  drawLib();
+});
+document.addEventListener("dragover", e => { if (e.target.closest && e.target.closest(".drop")) e.preventDefault(); });
+document.addEventListener("drop", e => {
+  const z = e.target.closest && e.target.closest(".drop"); if (!z) return; e.preventDefault();
+  const inp = $("lf"); if (inp && e.dataTransfer.files.length) { inp.files = e.dataTransfer.files; $("lfn").textContent = e.dataTransfer.files.length + " fichier(s) prêt(s) à importer"; }
+});
 
 const r = document.documentElement, tb = $("theme");
 try { const s = localStorage.getItem("bakus_theme"); if (s) r.setAttribute("data-theme", s); } catch (e) {}
