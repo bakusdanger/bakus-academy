@@ -80,7 +80,7 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const fmt = n => n == null ? "--" : n.toFixed(2).replace(".", ",");
 const DAYS = ["", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 const KINDS = {devoir: "Devoir", tp: "TP", controle_continu: "Contrôle continu", examen: "Examen"};
-const TABS = [["home","Accueil"],["subjects","Matières et notes"],["planning","Emploi du temps"],["exercises","Exercices"],["work","Devoirs et examens"],["library","Bibliothèque"],["settings","Paramètres"]];
+const TABS = [["home","Accueil"],["subjects","Matières et notes"],["planning","Emploi du temps"],["exercises","Exercices"],["work","Devoirs et examens"],["library","Bibliothèque"],["ai","Bakus AI"],["settings","Paramètres"]];
 let D = {profile: {}, subjects: [], rules: [], grades: [], sched: [], assigns: [], exams: [], docs: [], sess: [], exos: [], goals: []}, editSched = null, tab = "home", session = null, recovery = false, authMode = "login";
 
 function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 7000); }
@@ -238,11 +238,63 @@ function vSettings() {
   <div class="full"><label for="np2">Nouveau mot de passe (8 caractères minimum)</label><input id="np2" type="password" autocomplete="new-password"></div><div class="full"><button class="pri" data-a="savepw" type="button">Changer le mot de passe</button></div>
   <div class="full"><button data-a="logout" type="button">Se déconnecter</button></div><div class="full"><button data-a="logoutall" type="button">Se déconnecter de tous mes appareils</button></div></div></section>
 
+  <section class="card"><h3>Bakus AI</h3><p class="muted" style="margin:0 0 8px">Adresse du serveur Bakus AI (celui que tu as installé sur ton ordinateur ou ton serveur). Exemple : http://127.0.0.1:8000</p><div class="f"><div class="full"><label for="aiurl">Adresse du serveur</label><input id="aiurl" value="${esc(aiUrl())}" placeholder="http://127.0.0.1:8000"></div><div class="full"><button class="pri" data-a="saveaiurl" type="button">Enregistrer l'adresse</button></div></div></section>
+
   <section class="card"><h3>Mes données</h3><p class="muted" style="margin:0 0 10px">Télécharge tes informations, ou repars de zéro. La suppression du compte lui-même se fait pour l'instant depuis Supabase.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button data-a="csv" type="button">Relevé de notes (tableur)</button><button data-a="export" type="button">Exporter toutes mes données</button><button data-a="resetprefs" type="button">Réinitialiser les préférences</button><button data-a="wipe" type="button" style="color:var(--warn)">Effacer mes données d'étude</button></div></section>
 
   <section class="card"><h3>À propos</h3><p style="margin:0"><b>Bakus Academy</b></p><p class="muted" style="margin:4px 0 0">Ton espace pour organiser tes études, suivre tes notes et viser la première place. Tes données sont privées : toi seul peux les consulter.</p></section>
   </div>`;
+}
+function aiUrl() { try { return localStorage.getItem("bakus_ai_url") || ""; } catch (e) { return ""; } }
+async function vAI() {
+  const base = aiUrl();
+  if (!base) return `<section class="card"><h3>Bakus AI</h3><p class="muted">Pour utiliser l'assistante, indique d'abord l'adresse de ton serveur Bakus AI dans les paramètres. Aucun serveur n'est inclus dans le site lui-même.</p><button class="pri" data-tab="settings" type="button">Ouvrir les paramètres</button></section>`;
+  let convs = [], msgs = [], h = null;
+  try { convs = await ok(sb.from("conversations").select("id,title").order("created_at", {ascending: false}).limit(30)); if (conv) msgs = await ok(sb.from("messages").select("role,content").eq("conversation_id", conv).order("created_at")); } catch (e) {}
+  try { const ac = new AbortController(); setTimeout(() => ac.abort(), 4000); h = await (await fetch(base + "/health", {signal: ac.signal})).json(); } catch (e) {}
+  const status = !h ? "Serveur injoignable : vérifie qu'il est démarré et l'adresse dans Paramètres." : h.ollama ? "Serveur connecté." : "Serveur connecté, mais Ollama est injoignable.";
+  const modes = [["chat", "Discussion libre"], ["corriger", "Corriger mon exercice"], ["fiche", "Fiche de révision"], ["qcm", "QCM"], ["resume", "Résumé"], ["bfem", "Préparation BFEM"], ["bac", "Préparation Bac"]];
+  return `<section class="card"><div class="top" style="margin:0 0 8px"><h3 style="margin:0">Bakus AI</h3><span><select id="acv" data-conv="1" style="width:auto;max-width:60vw"><option value="">Nouvelle conversation</option>${convs.map(c => `<option value="${c.id}" ${c.id === conv ? "selected" : ""}>${esc(c.title || "Conversation")}</option>`).join("")}</select> ${conv ? '<button class="x" data-a="delconv" type="button">Supprimer</button>' : ""}</span></div>
+  <p class="muted" style="margin:0 0 8px;color:${h && h.ollama ? "var(--muted)" : "var(--warn)"}">${status}</p>
+  <div id="chat">${msgs.length ? msgs.map(m => `<div class="msg ${m.role}">${esc(m.content)}</div>`).join("") : '<p class="muted">Pose une question, joins un cours (PDF, Word, photo) ou choisis un mode : correction, fiche, QCM, résumé, BFEM, Bac.</p>'}</div>
+  <div class="f"><div><label for="amode">Mode</label><select id="amode">${modes.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></div>
+  <div><label for="amodel">Modèle</label><select id="amodel">${(h ? h.models : []).map(m => `<option>${esc(m)}</option>`).join("") || '<option value="">Par défaut</option>'}</select></div>
+  <div class="full"><label for="am">Ton message</label><textarea id="am" rows="3"></textarea></div>
+  <div class="full"><label for="afiles">Fichiers (PDF, Word .docx, photos, texte ; 4 maximum)</label><input id="afiles" type="file" multiple accept=".pdf,.docx,.png,.jpg,.jpeg,.webp,.txt,.md"></div>
+  <div class="full"><button class="pri" id="aisend" data-a="aisend" type="button">Envoyer</button></div></div></section>`;
+}
+async function sendAI() {
+  const base = aiUrl(), m = val("am");
+  if (!base) return toast("Indique d'abord l'adresse du serveur dans Paramètres.");
+  if (!m) return toast("Écris ton message.");
+  const fd = new FormData(); fd.append("message", m); fd.append("mode", $("amode").value); if (conv) fd.append("conversation_id", conv);
+  const md = $("amodel").value; if (md) fd.append("model", md);
+  [...$("afiles").files].forEach(f => fd.append("files", f));
+  const btn = $("aisend"), chat = $("chat"); btn.disabled = true; btn.textContent = "Bakus AI réfléchit...";
+  const first = chat.querySelector("p.muted"); if (first) first.remove();
+  chat.insertAdjacentHTML("beforeend", `<div class="msg user">${esc(m)}</div><div class="msg assistant" id="aiout">...</div>`);
+  const out = $("aiout"); chat.scrollTop = chat.scrollHeight; $("am").value = "";
+  let ans = "", fail = null;
+  try {
+    const {data} = await sb.auth.getSession();
+    const res = await fetch(base + "/chat", {method: "POST", headers: {Authorization: "Bearer " + data.session.access_token}, body: fd});
+    if (!res.ok) { let t = "Erreur " + res.status; try { t = (await res.json()).detail || t; } catch (e) {} throw new Error(t); }
+    const rd = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const {done, value} = await rd.read(); if (done) break;
+      buf += dec.decode(value, {stream: true}); const lines = buf.split("\n"); buf = lines.pop();
+      for (const ln of lines) {
+        if (!ln.trim()) continue; const j = JSON.parse(ln);
+        if (j.conversation_id) conv = j.conversation_id;
+        if (j.t) { ans += j.t; out.textContent = ans; chat.scrollTop = chat.scrollHeight; }
+        if (j.error) fail = j.error;
+      }
+    }
+  } catch (e) { fail = (e instanceof TypeError) ? "Impossible de joindre le serveur Bakus AI. Vérifie qu'il est démarré et l'adresse dans Paramètres." : e.message; }
+  if (fail) toast(fail);
+  btn.disabled = false; btn.textContent = "Envoyer";
+  if (!ans) out.textContent = fail || "Pas de réponse."; else render();
 }
 function vWork() {
   return `<div class="grid"><section class="card"><h3>Devoirs</h3>${list(D.assigns.map(a => `<div class="row"><span>${esc(a.title)} <span class="tag">${esc(subjName(a.subject_id))}</span> <span class="muted">${a.due_at ? new Date(a.due_at).toLocaleDateString("fr-FR") : ""}</span></span><span><button class="x" data-st="${a.id}:${a.status}" type="button">${a.status === "a_faire" ? "Commencer" : a.status === "en_cours" ? "Rendu" : "Rouvrir"}</button> <button class="x" data-del="assignments:${a.id}" type="button">Retirer</button></span></div>`), "Aucun devoir.")}
@@ -261,7 +313,8 @@ function vLibrary() {
 }
 function render() {
   nav(); const v = $("view");
-  v.innerHTML = tab === "home" ? vHome() : tab === "subjects" ? vSubjects() : tab === "planning" ? vPlanning() : tab === "work" ? vWork() : tab === "exercises" ? vExercises() : tab === "settings" ? vSettings() : vLibrary();
+  v.innerHTML = tab === "home" ? vHome() : tab === "subjects" ? vSubjects() : tab === "planning" ? vPlanning() : tab === "work" ? vWork() : tab === "exercises" ? vExercises() : tab === "settings" ? vSettings() : tab === "ai" ? '<p class="muted">Chargement...</p>' : vLibrary();
+  if (tab === "ai") vAI().then(h => { if (tab === "ai") { v.innerHTML = h; const c = $("chat"); if (c) c.scrollTop = c.scrollHeight; } }).catch(() => {});
 }
 
 // ---------- ACTIONS ----------
@@ -314,6 +367,9 @@ async function act(a) {
     const csv = "\ufeff" + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(";")).join("\n");
     const l = document.createElement("a"); l.href = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"})); l.download = "releve-de-notes.csv"; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 5000); return;
   }
+  else if (a === "aisend") return sendAI();
+  else if (a === "delconv") { if (!conv || !confirm("Supprimer cette conversation ?")) return; await ok(sb.from("conversations").delete().eq("id", conv)); conv = null; return render(); }
+  else if (a === "saveaiurl") { const u = val("aiurl").replace(/\/+$/, ""); if (u && !/^https?:\/\//.test(u)) return toast("L'adresse doit commencer par http:// ou https://"); try { if (u) localStorage.setItem("bakus_ai_url", u); else localStorage.removeItem("bakus_ai_url"); } catch (e) {} toast("Adresse enregistrée."); return render(); }
   else if (a === "testnotif") { await notify("Bakus Academy", "Notification de test", "t" + Date.now()); return; }
   else if (a === "savepw") { const p = val("np2"); if (p.length < 8) return toast("8 caractères minimum."); await ok(sb.auth.updateUser({password: p})); $("np2").value = ""; return toast("Mot de passe modifié."); }
   else if (a === "export") {
@@ -337,6 +393,7 @@ async function act(a) {
 }
 document.addEventListener("change", e => {
   const t = e.target;
+  if (t.dataset.conv) { conv = t.value || null; render(); }
   if (t.dataset.pb) setPref(t.dataset.pb, t.checked);
   if (t.dataset.pv) setPref(t.dataset.pv, t.type === "number" ? (parseFloat(t.value) || 0) : t.value);
 });
@@ -364,6 +421,7 @@ const dark = () => r.getAttribute("data-theme") ? r.getAttribute("data-theme") =
 const ts = () => tb.textContent = dark() ? "Mode clair" : "Mode sombre";
 tb.onclick = () => { const n = dark() ? "light" : "dark"; r.setAttribute("data-theme", n); try { localStorage.setItem("bakus_theme", n); } catch (e) {} ts(); }; ts();
 
+let conv = null;
 const PREFS_KEY = "bakus_prefs", PREF_DEF = {courses: true, exos: true, exams: true, summary: false, summaryAt: "20:00", weak: 10, accent: "nuit", font: "normal", calm: false};
 function prefs() { try { return Object.assign({}, PREF_DEF, JSON.parse(localStorage.getItem(PREFS_KEY) || "{}")); } catch (e) { return Object.assign({}, PREF_DEF); } }
 function setPref(k, v) { const p = prefs(); p[k] = v; try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch (e) {} applyPrefs(); }
