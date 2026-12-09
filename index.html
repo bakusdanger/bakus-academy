@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bakus Academy</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14275c">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
@@ -88,6 +92,7 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:3px}
 <section id="auth"><div class="card" id="authbox"></div></section>
 <main id="app" class="hide">
  <div class="top"><span class="logo">BAKUS ACADEMY</span><span><button id="theme" type="button">Mode sombre</button> <button data-a="notif" type="button">Notifications</button> <button data-a="logout" type="button">Déconnexion</button></span></div>
+ <div id="offbar" class="card hide" style="margin-bottom:12px;border-color:var(--wood)"><b>Mode hors ligne</b> : tu consultes les données enregistrées sur cet appareil. Pour modifier, importer des fichiers ou utiliser Bakus AI, reconnecte-toi à internet.</div>
  <div id="errbar" class="card hide" style="color:var(--warn);margin-bottom:12px"></div>
  <div class="layout"><nav class="side" id="nav"></nav><div class="main" id="view"></div></div>
 </main>
@@ -115,7 +120,7 @@ const TABS = [["home","Accueil"],["subjects","Matières et notes"],["planning","
 let D = {profile: {}, subjects: [], rules: [], grades: [], sched: [], assigns: [], exams: [], docs: [], sess: [], exos: [], goals: [], folders: [], foldersOk: false, thumbs: {}}, editSched = null, tab = "home", session = null, recovery = false, authMode = "login";
 
 function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 7000); }
-async function ok(p) { const r = await p; if (r.error) { toast(r.error.message); const b = $("errbar"); if (b) { b.innerHTML = "<b>Erreur :</b> " + esc(r.error.message) + " <button class=\"x\" data-a=\"closeerr\" type=\"button\">Fermer</button>"; b.classList.remove("hide"); } throw r.error; } return r.data; }
+async function ok(p) { if (offline) { toast("Hors ligne : cette action nécessite internet."); throw new Error("offline"); } const r = await p; if (r.error) { toast(r.error.message); const b = $("errbar"); if (b) { b.innerHTML = "<b>Erreur :</b> " + esc(r.error.message) + " <button class=\"x\" data-a=\"closeerr\" type=\"button\">Fermer</button>"; b.classList.remove("hide"); } throw r.error; } return r.data; }
 const opts = (list, sel) => list.map(s => `<option value="${s.id}" ${s.id === sel ? "selected" : ""}>${esc(s.name)}</option>`).join("");
 const subjName = id => (D.subjects.find(s => s.id === id) || {}).name || "";
 
@@ -163,6 +168,7 @@ async function load() {
     ok(sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle()), ok(T("subjects", "name")), ok(T("grade_rules")), ok(T("grades", "created_at")),
     ok(T("schedule_entries", "start_time")), ok(T("assignments", "due_at")), ok(T("exams", "exam_at")), ok(T("documents", "created_at")), ok(T("study_sessions", "started_at")), ok(T("exercises", "due_at")), ok(T("goals")), sb.from("doc_folders").select("*").order("name")]);
   D = {profile: profile || {}, subjects, rules, grades, sched, assigns, exams, docs, sess, exos, goals, folders: fr.error ? [] : fr.data, foldersOk: !fr.error, thumbs: (D && D.thumbs) || {}, thumbTried: (D && D.thumbTried) || new Set()};
+  saveCache();
   if (D.profile.avatar_path) { const r = await sb.storage.from("avatars").createSignedUrl(D.profile.avatar_path, 3600); D.avatar = r.data?.signedUrl; }
 }
 function subjAvg(id) {
@@ -291,6 +297,11 @@ function vSettings() {
 
   <section class="card"><h3>Bakus AI</h3><p class="muted" style="margin:0 0 8px">Adresse du serveur Bakus AI (celui que tu as installé sur ton ordinateur ou ton serveur). Exemple : http://127.0.0.1:8000</p><div class="f"><div class="full"><label for="aiurl">Adresse du serveur</label><input id="aiurl" value="${esc(aiUrl())}" placeholder="http://127.0.0.1:8000"></div><div class="full"><button class="pri" data-a="saveaiurl" type="button">Enregistrer l'adresse</button></div></div></section>
 
+  <section class="card"><h3>Application et mode hors ligne</h3><p class="muted" style="margin:0 0 8px">État : ${offline ? "hors ligne (consultation seulement)" : "en ligne"}. Dernière copie de tes données sur cet appareil : ${(() => { const c = readCache(); return c ? new Date(c.at).toLocaleString("fr-FR", {dateStyle: "short", timeStyle: "short"}) : "aucune"; })()}.</p>
+  ${chk("offline", "Garder une copie de mes données sur cet appareil pour le mode hors ligne")}
+  <p class="muted" style="margin:6px 0 10px">À ne pas activer sur un ordinateur partagé. La copie est effacée quand tu te déconnectes.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${deferredPrompt ? '<button class="pri" data-a="install" type="button">Installer l\'application</button>' : ""}<button data-a="sync" type="button">Actualiser la copie</button><button data-a="clearcache" type="button">Supprimer la copie de cet appareil</button></div></section>
+
   <section class="card"><h3>Mes données</h3><p class="muted" style="margin:0 0 10px">Télécharge tes informations, ou repars de zéro. La suppression du compte lui-même se fait pour l'instant depuis Supabase.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button data-a="csv" type="button">Relevé de notes (tableur)</button><button data-a="export" type="button">Exporter toutes mes données</button><button data-a="resetprefs" type="button">Réinitialiser les préférences</button><button data-a="wipe" type="button" style="color:var(--warn)">Effacer mes données d'étude</button></div></section>
 
@@ -299,6 +310,7 @@ function vSettings() {
 }
 function aiUrl() { try { return localStorage.getItem("bakus_ai_url") || ""; } catch (e) { return ""; } }
 async function vAI() {
+  if (offline) return '<section class="card"><h3>Bakus AI</h3><p class="muted">Bakus AI a besoin d\'une connexion internet pour vérifier ton compte. Réessaie une fois reconnecté.</p></section>';
   const base = aiUrl();
   if (!base) return `<section class="card"><h3>Bakus AI</h3><p class="muted">Pour utiliser l'assistante, indique d'abord l'adresse de ton serveur Bakus AI dans les paramètres. Aucun serveur n'est inclus dans le site lui-même.</p><button class="pri" data-tab="settings" type="button">Ouvrir les paramètres</button></section>`;
   let convs = [], msgs = [], h = null;
@@ -451,7 +463,7 @@ async function act(a) {
   const uid = session.user.id;
   if (a === "closeviewer") { $("viewer").classList.add("hide"); $("vbody").innerHTML = ""; return; }
   if (a === "closedlg") { $("dlg").classList.add("hide"); return; }
-  if (a === "logout") { if (!confirm("Es-tu sûr de vouloir te déconnecter ?")) return; await sb.auth.signOut(); return; }
+  if (a === "logout") { if (!confirm("Es-tu sûr de vouloir te déconnecter ?")) return; try { localStorage.removeItem(CACHE_KEY); } catch (e) {} await sb.auth.signOut(); return; }
   if (a === "addsess") { const m = parseInt(val("sm")); if (!(m > 0)) return toast("Durée invalide."); await ok(sb.from("study_sessions").insert({duration_minutes: m, subject_id: val("ss") || null})); }
   else if (a === "saveprof") {
     const t = parseFloat(val("pt")); if (isNaN(t) || t < 0 || t > 20) return toast("La moyenne cible doit être entre 0 et 20.");
@@ -487,7 +499,7 @@ async function act(a) {
     if (g) await ok(sb.from("goals").update({target_value: m}).eq("id", g.id)); else await ok(sb.from("goals").insert({title: "Révision hebdomadaire", period: "semaine", target_value: m}));
   }
   else if (a === "saveemail") { const em = val("ne"); if (!em) return toast("Entre la nouvelle adresse."); await ok(sb.auth.updateUser({email: em}, {emailRedirectTo: location.origin + location.pathname})); return toast("Un e-mail de confirmation a été envoyé. Clique sur le lien pour valider le changement."); }
-  else if (a === "logoutall") { if (!confirm("Te déconnecter de tous tes appareils ?")) return; await sb.auth.signOut({scope: "global"}); return; }
+  else if (a === "logoutall") { if (!confirm("Te déconnecter de tous tes appareils ?")) return; try { localStorage.removeItem(CACHE_KEY); } catch (e) {} await sb.auth.signOut({scope: "global"}); return; }
   else if (a === "resetprefs") { try { localStorage.removeItem(PREFS_KEY); } catch (e) {} applyPrefs(); toast("Préférences réinitialisées."); return render(); }
   else if (a === "csv") {
     const f2 = n => n == null ? "" : n.toFixed(2).replace(".", ","), rows = [["Matière", "Coefficient", "Moyenne sur 20", "Notes"]];
@@ -499,6 +511,9 @@ async function act(a) {
   else if (a === "aisend") return sendAI();
   else if (a === "delconv") { if (!conv || !confirm("Supprimer cette conversation ?")) return; await ok(sb.from("conversations").delete().eq("id", conv)); conv = null; return render(); }
   else if (a === "saveaiurl") { const u = val("aiurl").replace(/\/+$/, ""); if (u && !/^https?:\/\//.test(u)) return toast("L'adresse doit commencer par http:// ou https://"); try { if (u) localStorage.setItem("bakus_ai_url", u); else localStorage.removeItem("bakus_ai_url"); } catch (e) {} toast("Adresse enregistrée."); return render(); }
+  else if (a === "sync") { if (offline) return toast("Impossible hors ligne."); await load(); toast("Copie de tes données actualisée."); return render(); }
+  else if (a === "clearcache") { try { localStorage.removeItem(CACHE_KEY); } catch (e) {} toast("Copie supprimée de cet appareil."); return render(); }
+  else if (a === "install") { if (!deferredPrompt) return toast("Utilise le menu de ton navigateur : « Installer l'application » ou « Ajouter à l'écran d'accueil »."); deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; return render(); }
   else if (a === "testnotif") { await notify("Bakus Academy", "Notification de test", "t" + Date.now()); return; }
   else if (a === "savepw") { const p = val("np2"); if (p.length < 8) return toast("8 caractères minimum."); await ok(sb.auth.updateUser({password: p})); $("np2").value = ""; return toast("Mot de passe modifié."); }
   else if (a === "export") {
@@ -561,7 +576,7 @@ document.addEventListener("change", e => {
   if (t.dataset.sel) { if (t.checked) L.sel.add(t.dataset.sel); else L.sel.delete(t.dataset.sel); drawLib(); }
   if (t.dataset.selall) { libDocs().list.forEach(d => { if (t.checked) L.sel.add(d.id); else L.sel.delete(d.id); }); drawLib(); }
   if (t.dataset.conv) { conv = t.value || null; render(); }
-  if (t.dataset.pb) setPref(t.dataset.pb, t.checked);
+  if (t.dataset.pb) { setPref(t.dataset.pb, t.checked); if (t.dataset.pb === "offline") { if (!t.checked) { try { localStorage.removeItem(CACHE_KEY); } catch (e) {} } else if (session && !offline) saveCache(); render(); } }
   if (t.dataset.pv) setPref(t.dataset.pv, t.type === "number" ? (parseFloat(t.value) || 0) : t.value);
 });
 document.addEventListener("click", async e => {
@@ -612,8 +627,8 @@ const dark = () => r.getAttribute("data-theme") ? r.getAttribute("data-theme") =
 const ts = () => tb.textContent = dark() ? "Mode clair" : "Mode sombre";
 tb.onclick = () => { const n = dark() ? "light" : "dark"; r.setAttribute("data-theme", n); try { localStorage.setItem("bakus_theme", n); } catch (e) {} ts(); }; ts();
 
-let conv = null;
-const PREFS_KEY = "bakus_prefs", PREF_DEF = {courses: true, exos: true, exams: true, summary: false, summaryAt: "20:00", weak: 10, accent: "nuit", font: "normal", calm: false};
+let conv = null, offline = false, deferredPrompt = null;
+const PREFS_KEY = "bakus_prefs", PREF_DEF = {offline: true, courses: true, exos: true, exams: true, summary: false, summaryAt: "20:00", weak: 10, accent: "nuit", font: "normal", calm: false};
 function prefs() { try { return Object.assign({}, PREF_DEF, JSON.parse(localStorage.getItem(PREFS_KEY) || "{}")); } catch (e) { return Object.assign({}, PREF_DEF); } }
 function setPref(k, v) { const p = prefs(); p[k] = v; try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch (e) {} applyPrefs(); }
 function applyPrefs() {
@@ -675,11 +690,28 @@ function applyTheme(mode, persist) {
   if (persist && session) sb.from("profiles").upsert({id: session.user.id, theme: mode}).then(() => {});
 }
 
+const CACHE_KEY = "bakus_cache_v1";
+function saveCache() {
+  if (!session || prefs().offline === false) return;
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({uid: session.user.id, email: session.user.email, at: Date.now(), D: {...D, thumbs: {}, thumbTried: undefined, avatar: undefined}})); } catch (e) {}
+}
+function readCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (e) { return null; } }
+function setOffline(v) { offline = v; const b = $("offbar"); if (b) b.classList.toggle("hide", !v); }
+function fromCache(c) { D = {...c.D, thumbs: {}, thumbTried: new Set()}; setOffline(true); }
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; });
+window.addEventListener("offline", () => { setOffline(true); toast("Tu es hors ligne : consultation seulement."); });
+window.addEventListener("online", async () => { setOffline(false); toast("Connexion rétablie."); try { const {data} = await sb.auth.getSession(); session = data.session; } catch (e) {} boot(); });
+
 async function boot() {
+  const cached = readCache();
+  if (navigator.onLine) setOffline(false);
+  if (!session && !recovery && !navigator.onLine && cached) session = {user: {id: cached.uid, email: cached.email}};
   const logged = !!session && !recovery;
   $("auth").classList.toggle("hide", logged); $("app").classList.toggle("hide", !logged);
   if (!logged) return drawAuth();
+  if (!navigator.onLine && cached && cached.uid === session.user.id) { fromCache(cached); render(); checkReminders(); return; }
   try { await load(); } catch (e) {
+    if (cached && cached.uid === session.user.id) { fromCache(cached); toast("Impossible de joindre le serveur : données enregistrées sur cet appareil."); render(); checkReminders(); return; }
     nav(); $("view").innerHTML = '<div class="card"><h3>Chargement des données impossible</h3><p class="muted">Cause probable : le script SQL n\'a pas été exécuté entièrement dans Supabase (SQL Editor). Message technique :</p><p style="color:var(--warn)">' + esc(e && e.message ? e.message : e) + '</p></div>';
     return;
   }
