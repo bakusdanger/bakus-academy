@@ -56,7 +56,27 @@ async function serveStatic(req, res, pathname) {
   }
 }
 
+const allowedNetlifyOrigin = (origin) => {
+  if (!origin) return false;
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === "https:" && parsed.hostname.endsWith(".netlify.app");
+  } catch { return false; }
+};
+
 const server = http.createServer(async (req, res) => {
+  const origin = req.headers.origin;
+  if (allowedNetlifyOrigin(origin)) {
+    res.setHeader("access-control-allow-origin", origin);
+    res.setHeader("vary", "Origin");
+    res.setHeader("access-control-allow-methods", "GET, POST, OPTIONS");
+    res.setHeader("access-control-allow-headers", "Authorization, Content-Type");
+    res.setHeader("access-control-max-age", "86400");
+  }
+  if (req.method === "OPTIONS") {
+    res.writeHead(204);
+    return res.end();
+  }
   const url = new URL(req.url || "/", "http://localhost");
   try {
     if (url.pathname === "/health" && req.method === "GET") {
