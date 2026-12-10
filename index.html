@@ -353,6 +353,10 @@ async function sendAI() {
   try {
     if (local) {
       const model = $("amodel").value || "qwen2.5:1.5b-instruct";
+      if (!conv && !offline) {
+        const created = await ok(sb.from("conversations").insert({user_id:session.user.id,title:m.slice(0,80)}).select("id").single());
+        conv = created.id;
+      }
       const modeText = {
         chat: "Réponds clairement et naturellement.",
         corriger: "Corrige l'exercice étape par étape et explique la méthode.",
