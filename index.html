@@ -308,7 +308,7 @@ function vSettings() {
   <section class="card"><h3>À propos</h3><p style="margin:0"><b>Bakus Academy</b></p><p class="muted" style="margin:4px 0 0">Ton espace pour organiser tes études, suivre tes notes et viser la première place. Tes données sont privées : toi seul peux les consulter.</p></section>
   </div>`;
 }
-function aiUrl() { try { return (localStorage.getItem("bakus_ai_url") || "").trim() || location.origin; } catch (e) { return location.origin; } }
+function aiUrl() { return location.origin; } catch (e) { return location.origin; } }
 async function vAI() {
   if (offline) return '<section class="card"><h3>Bakus AI</h3><p class="muted">Bakus AI a besoin d\'une connexion internet pour vérifier ton compte. Réessaie une fois reconnecté.</p></section>';
   const base = aiUrl();
@@ -354,7 +354,7 @@ async function sendAI() {
         if (j.error) fail = j.error;
       }
     }
-  } catch (e) { fail = (e instanceof TypeError) ? "Impossible de joindre le serveur Bakus AI. Vérifie qu'il est démarré et l'adresse dans Paramètres." : e.message; }
+  } catch (e) { fail = (e instanceof TypeError) ? "Impossible de joindre Bakus AI. Vérifie que le service Render est disponible." : e.message; }
   if (usedSources.length && ans) { out.textContent = ans + "\\n\\nSources utilisées : " + usedSources.map(s => s.title).join(", "); }\n  if (fail) toast(fail);
   btn.disabled = false; btn.textContent = "Envoyer";
   if (!ans) out.textContent = fail || "Pas de réponse."; else render();
