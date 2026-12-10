@@ -331,14 +331,14 @@ async function sendAI() {
   const base = aiUrl(), m = val("am");
   if (!base) return toast("Indique d'abord l'adresse du serveur dans Paramètres.");
   if (!m) return toast("Écris ton message.");
-  const fd = new FormData(); fd.append("message", m); fd.append("mode", $("amode").value); if (conv) fd.append("conversation_id", conv);
+  const fd = new FormData(); fd.append("message", m); fd.append("mode", $("amode").value); if ($("asubject").value) fd.append("subject_id", $("asubject").value); if (conv) fd.append("conversation_id", conv);
   const md = $("amodel").value; if (md) fd.append("model", md);
   [...$("afiles").files].forEach(f => fd.append("files", f));
   const btn = $("aisend"), chat = $("chat"); btn.disabled = true; btn.textContent = "Bakus AI réfléchit...";
   const first = chat.querySelector("p.muted"); if (first) first.remove();
   chat.insertAdjacentHTML("beforeend", `<div class="msg user">${esc(m)}</div><div class="msg assistant" id="aiout">...</div>`);
   const out = $("aiout"); chat.scrollTop = chat.scrollHeight; $("am").value = "";
-  let ans = "", fail = null;
+  let ans = "", fail = null, usedSources = [];
   try {
     const {data} = await sb.auth.getSession();
     const res = await fetch(base + "/chat", {method: "POST", headers: {Authorization: "Bearer " + data.session.access_token}, body: fd});
@@ -349,7 +349,7 @@ async function sendAI() {
       buf += dec.decode(value, {stream: true}); const lines = buf.split("\n"); buf = lines.pop();
       for (const ln of lines) {
         if (!ln.trim()) continue; const j = JSON.parse(ln);
-        if (j.conversation_id) conv = j.conversation_id;
+        if (j.conversation_id) conv = j.conversation_id; if (Array.isArray(j.sources)) usedSources = j.sources;
         if (j.t) { ans += j.t; out.textContent = ans; chat.scrollTop = chat.scrollHeight; }
         if (j.error) fail = j.error;
       }
