@@ -117,7 +117,7 @@ async function retrieveLibrary({ base, key, token, userId, subjectId, question }
 export default async (request) => {
   if (request.method !== "POST") return response("Méthode non autorisée.", 405);
   const base = process.env.SUPABASE_URL, key = process.env.SUPABASE_ANON_KEY, openRouterKey = process.env.OPENROUTER_API_KEY;
-  if (!base || !key || !openRouterKey) return response("Le serveur Bakus AI n'est pas entièrement configuré. Vérifie les variables Netlify.", 503);
+  if (!base || !key || !openRouterKey) return response("Le serveur Bakus AI n'est pas entièrement configuré. Vérifie les variables Render.", 503);
 
   const authorization = request.headers.get("authorization") || "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
