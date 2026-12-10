@@ -85,6 +85,33 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:3px}
 .gn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gm{display:flex;gap:4px;flex-wrap:wrap}
 .bulk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-radius:14px;background:var(--input);border:1px solid var(--wood);margin:8px 0}.bulk select{width:auto}
 .crumbs{margin-bottom:6px;color:var(--muted)}
+
+/* ===== Style classique (ancien) ===== */
+:root[data-style="classic"]{--bg1:#f4ecd8;--bg2:#e4d5b3;--surface:#fbf5e6;--ink:#2b1d12;--muted:#6b5841;--wood:#7a2430;--wood-d:#4a1119;--sky:#b8892f;--line:rgba(90,60,30,.35);--shadow:0 2px 0 rgba(90,60,30,.16),0 8px 18px rgba(60,40,20,.12);--warn:#a3361f;--input:#fffaf0}
+@media (prefers-color-scheme:dark){:root[data-style="classic"]:not([data-theme="light"]){--bg1:#1b140d;--bg2:#2c2014;--surface:#261b11;--ink:#f0e4cc;--muted:#b8a382;--wood:#d0646b;--wood-d:#5a1620;--sky:#d4a94a;--line:rgba(212,169,74,.32);--shadow:0 2px 0 rgba(0,0,0,.4),0 8px 18px rgba(0,0,0,.4);--warn:#ff9a7a;--input:#1d150d}}
+:root[data-style="classic"][data-theme="dark"]{--bg1:#1b140d;--bg2:#2c2014;--surface:#261b11;--ink:#f0e4cc;--muted:#b8a382;--wood:#d0646b;--wood-d:#5a1620;--sky:#d4a94a;--line:rgba(212,169,74,.32);--shadow:0 2px 0 rgba(0,0,0,.4),0 8px 18px rgba(0,0,0,.4);--warn:#ff9a7a;--input:#1d150d}
+:root[data-style="classic"] body{font-family:Georgia,"Times New Roman",serif;background:repeating-linear-gradient(0deg,rgba(110,80,40,.045) 0,rgba(110,80,40,.045) 1px,transparent 1px,transparent 4px),radial-gradient(ellipse at top,var(--bg1),var(--bg2)) fixed}
+:root[data-style="classic"] h1,:root[data-style="classic"] h2,:root[data-style="classic"] h3,:root[data-style="classic"] .logo,:root[data-style="classic"] .big{font-family:Georgia,"Times New Roman",serif}
+:root[data-style="classic"] h3{border-bottom:1px solid var(--line);padding-bottom:6px;letter-spacing:.02em}
+:root[data-style="classic"] .logo{letter-spacing:.22em;font-variant:small-caps}
+:root[data-style="classic"] .card{border-radius:3px;backdrop-filter:none;box-shadow:var(--shadow),inset 0 0 0 4px var(--surface),inset 0 0 0 5px var(--line)}
+:root[data-style="classic"] .hero{background:linear-gradient(135deg,var(--wood-d),var(--wood));color:#fbf5e6;box-shadow:var(--shadow),inset 0 0 0 4px var(--wood-d),inset 0 0 0 5px var(--sky)}
+:root[data-style="classic"] .hero h3{border-color:rgba(251,245,230,.4)}
+:root[data-style="classic"] button{border-radius:3px;backdrop-filter:none;letter-spacing:.02em}
+:root[data-style="classic"] button.pri,:root[data-style="classic"] button.on{background:var(--wood);color:#fbf5e6;border:1px solid var(--wood-d)}
+:root[data-style="classic"] input,:root[data-style="classic"] select,:root[data-style="classic"] textarea{border-radius:2px;border:1px solid var(--line);border-bottom:2px solid var(--line)}
+:root[data-style="classic"] .tag,:root[data-style="classic"] .bar,:root[data-style="classic"] .bar i{border-radius:2px}
+:root[data-style="classic"] .side{gap:0;border:1px solid var(--line);background:var(--surface)}
+:root[data-style="classic"] .side button{border-radius:0;border:0;border-bottom:1px solid var(--line);border-left:4px solid transparent;background:transparent;color:var(--ink);padding:12px 14px}
+:root[data-style="classic"] .side button:last-child{border-bottom:0}
+:root[data-style="classic"] .side button.on{background:rgba(122,36,48,.1);border-left-color:var(--wood);color:var(--wood);font-weight:700}
+:root[data-style="classic"] .msg,:root[data-style="classic"] .gc,:root[data-style="classic"] .fold,:root[data-style="classic"] .bulk,:root[data-style="classic"] .drop,:root[data-style="classic"] .tt,:root[data-style="classic"] .fi{border-radius:3px}
+:root[data-style="classic"] .tt{filter:saturate(.7) brightness(.88)}
+:root[data-style="classic"] .ttg{border:1px solid var(--ink)}
+:root[data-style="classic"] .th{background:rgba(139,100,50,.16);border:1px solid var(--line);font-variant:small-caps;letter-spacing:.05em}
+:root[data-style="classic"] .lt th{background:rgba(139,100,50,.14);border:1px solid var(--line)}
+:root[data-style="classic"] .lt td{border:1px solid var(--line)}
+.ttg{border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -239,7 +266,7 @@ function ttable() {
     return `<div style="position:relative;height:${total}px;background:${lines};border-left:1px solid var(--line);${d === today ? "background-color:rgba(111,160,255,.08)" : ""}">${blocks}</div>`;
   }).join("");
   const head = dl.map(d => `<div class="th" style="${d === today ? "color:var(--wood)" : ""}">${DAYS[d]}</div>`).join("");
-  return `<div style="overflow-x:auto"><div style="min-width:${60 + dl.length * 120}px;display:grid;grid-template-columns:56px repeat(${dl.length},1fr)"><div class="th"></div>${head}<div style="position:relative;height:${total}px">${hours}</div>${cols}</div></div><p class="muted" style="margin:8px 0 0">Clique sur un cours pour le modifier ou le supprimer.</p>`;
+  return `<div style="overflow-x:auto"><div class="ttg" style="min-width:${60 + dl.length * 120}px;display:grid;grid-template-columns:56px repeat(${dl.length},1fr)"><div class="th"></div>${head}<div style="position:relative;height:${total}px">${hours}</div>${cols}</div></div><p class="muted" style="margin:8px 0 0">Clique sur un cours pour le modifier ou le supprimer.</p>`;
 }
 function vPlanning() {
   const ed = D.sched.find(x => x.id === editSched) || {};
@@ -280,9 +307,9 @@ function vSettings() {
   <div class="full"><label for="wk">Signaler une matière comme faible en dessous de (sur 20)</label><input id="wk" type="number" min="0" max="20" step="0.5" value="${p.weak}" data-pv="weak"></div></div>
   <p class="muted" style="margin:10px 0 0">L'objectif apparaît dans « Temps de révision » sur l'accueil. Les coefficients et pondérations se règlent matière par matière.</p></section>
 
-  <section class="card"><h3>Apparence</h3><p class="sec">Thème</p><div style="display:flex;gap:8px;flex-wrap:wrap">${["light:Clair", "dark:Sombre", "system:Automatique"].map(x => { const [k, l] = x.split(":"); return `<button type="button" class="${mode === k ? "on" : ""}" data-theme-set="${k}">${l}</button>`; }).join("")}</div>
-  <p class="sec" style="margin-top:14px">Couleur principale</p><div style="display:flex;gap:8px;flex-wrap:wrap">${ch("accent", "nuit", '<span class="sw2"><span class="dot" style="background:#2f62d6"></span>Ciel nuit</span>', p.accent)}${ch("accent", "bois", '<span class="sw2"><span class="dot" style="background:#c8864a"></span>Bois</span>', p.accent)}${ch("accent", "vert", '<span class="sw2"><span class="dot" style="background:#3f8f6b"></span>Vert</span>', p.accent)}</div>
-  <p class="sec" style="margin-top:14px">Taille du texte</p><div style="display:flex;gap:8px;flex-wrap:wrap">${ch("font", "petit", "Petit", p.font)}${ch("font", "normal", "Normal", p.font)}${ch("font", "grand", "Grand", p.font)}</div>
+  <section class="card"><h3>Apparence</h3><p class="sec">Style du site</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${ch("style", "classic", "Classique (ancien)", p.style)}${ch("style", "moderne", "Moderne (ciel nuit)", p.style)}</div><p class="sec">Thème</p><div style="display:flex;gap:8px;flex-wrap:wrap">${["light:Clair", "dark:Sombre", "system:Automatique"].map(x => { const [k, l] = x.split(":"); return `<button type="button" class="${mode === k ? "on" : ""}" data-theme-set="${k}">${l}</button>`; }).join("")}</div>
+  ${p.style === "moderne" ? `<p class="sec" style="margin-top:14px">Couleur principale</p><div style="display:flex;gap:8px;flex-wrap:wrap">${ch("accent", "nuit", '<span class="sw2"><span class="dot" style="background:#2f62d6"></span>Ciel nuit</span>', p.accent)}${ch("accent", "bois", '<span class="sw2"><span class="dot" style="background:#c8864a"></span>Bois</span>', p.accent)}${ch("accent", "vert", '<span class="sw2"><span class="dot" style="background:#3f8f6b"></span>Vert</span>', p.accent)}</div>
+  ` : ""}<p class="sec" style="margin-top:14px">Taille du texte</p><div style="display:flex;gap:8px;flex-wrap:wrap">${ch("font", "petit", "Petit", p.font)}${ch("font", "normal", "Normal", p.font)}${ch("font", "grand", "Grand", p.font)}</div>
   <div style="margin-top:10px">${chk("calm", "Réduire les animations")}</div><p class="muted" style="margin:6px 0 0">Ces choix sont mémorisés sur cet appareil.</p></section>
 
   <section class="card"><h3>Notifications</h3><p class="muted" style="margin:0 0 8px">État : ${perm === "granted" ? "activées sur cet appareil" : perm === "denied" ? "bloquées dans ton navigateur (à réautoriser dans les réglages du site)" : perm === "indisponible" ? "non prises en charge ici" : "pas encore activées"}. Elles arrivent seulement quand le site est ouvert.</p>
@@ -295,7 +322,7 @@ function vSettings() {
   <div class="full"><label for="np2">Nouveau mot de passe (8 caractères minimum)</label><input id="np2" type="password" autocomplete="new-password"></div><div class="full"><button class="pri" data-a="savepw" type="button">Changer le mot de passe</button></div>
   <div class="full"><button data-a="logout" type="button">Se déconnecter</button></div><div class="full"><button data-a="logoutall" type="button">Se déconnecter de tous mes appareils</button></div></div></section>
 
-  <section class="card"><h3>Bakus AI</h3><p class="muted" style="margin:0 0 8px">Pour Qwen installé sur cet ordinateur, utilise http://localhost:11434. Pour le serveur distant Bakus AI, utilise son adresse Render.</p><div class="f"><div class="full"><label for="aiurl">Adresse du serveur</label><input id="aiurl" value="${esc(aiUrl())}" placeholder="http://127.0.0.1:8000"></div><div class="full"><button class="pri" data-a="saveaiurl" type="button">Enregistrer l'adresse</button></div></div></section>
+  <section class="card"><h3>Bakus AI</h3><p class="muted" style="margin:0 0 8px">Adresse du serveur Bakus AI (celui que tu as installé sur ton ordinateur ou ton serveur). Exemple : http://127.0.0.1:8000</p><div class="f"><div class="full"><label for="aiurl">Adresse du serveur</label><input id="aiurl" value="${esc(aiUrl())}" placeholder="http://127.0.0.1:8000"></div><div class="full"><button class="pri" data-a="saveaiurl" type="button">Enregistrer l'adresse</button></div></div></section>
 
   <section class="card"><h3>Application et mode hors ligne</h3><p class="muted" style="margin:0 0 8px">État : ${offline ? "hors ligne (consultation seulement)" : "en ligne"}. Dernière copie de tes données sur cet appareil : ${(() => { const c = readCache(); return c ? new Date(c.at).toLocaleString("fr-FR", {dateStyle: "short", timeStyle: "short"}) : "aucune"; })()}.</p>
   ${chk("offline", "Garder une copie de mes données sur cet appareil pour le mode hors ligne")}
@@ -308,116 +335,56 @@ function vSettings() {
   <section class="card"><h3>À propos</h3><p style="margin:0"><b>Bakus Academy</b></p><p class="muted" style="margin:4px 0 0">Ton espace pour organiser tes études, suivre tes notes et viser la première place. Tes données sont privées : toi seul peux les consulter.</p></section>
   </div>`;
 }
-function aiUrl() { try { return (localStorage.getItem("bakus_ai_url") || "").replace(/\\/+$/, ""); } catch (e) { return ""; } }
-function isLocalOllama(base) { try { const u = new URL(base); return ["localhost", "127.0.0.1"].includes(u.hostname) && (u.port === "11434" || !u.port); } catch (e) { return false; } }
+function aiUrl() { try { return localStorage.getItem("bakus_ai_url") || ""; } catch (e) { return ""; } }
 async function vAI() {
-  const base = aiUrl(), local = isLocalOllama(base);
-  if (offline && !local) return '<section class="card"><h3>Bakus AI</h3><p class="muted">Bakus AI a besoin d\'une connexion internet pour vérifier ton compte. Réessaie une fois reconnecté.</p></section>';
-  if (!base) return `<section class="card"><h3>Bakus AI</h3><p class="muted">Indique l'adresse de ton serveur dans les paramètres. Pour Qwen installé sur cet ordinateur : http://localhost:11434</p><button class="pri" data-tab="settings" type="button">Ouvrir les paramètres</button></section>`;
+  if (offline) return '<section class="card"><h3>Bakus AI</h3><p class="muted">Bakus AI a besoin d\'une connexion internet pour vérifier ton compte. Réessaie une fois reconnecté.</p></section>';
+  const base = aiUrl();
+  if (!base) return `<section class="card"><h3>Bakus AI</h3><p class="muted">Pour utiliser l'assistante, indique d'abord l'adresse de ton serveur Bakus AI dans les paramètres. Aucun serveur n'est inclus dans le site lui-même.</p><button class="pri" data-tab="settings" type="button">Ouvrir les paramètres</button></section>`;
   let convs = [], msgs = [], h = null;
   try { convs = await ok(sb.from("conversations").select("id,title").order("created_at", {ascending: false}).limit(30)); if (conv) msgs = await ok(sb.from("messages").select("role,content").eq("conversation_id", conv).order("created_at")); } catch (e) {}
-  try {
-    const ac = new AbortController(); setTimeout(() => ac.abort(), 5000);
-    if (local) {
-      const r = await fetch(base + "/api/tags", {signal: ac.signal});
-      if (!r.ok) throw new Error("Ollama HTTP " + r.status);
-      const data = await r.json();
-      h = {ollama: true, models: (data.models || []).map(x => x.name)};
-    } else {
-      h = await (await fetch(base + "/health", {signal: ac.signal})).json();
-    }
-  } catch (e) {}
-  const status = !h ? (local ? "Ollama injoignable depuis le navigateur. Vérifie Ollama et l'autorisation d'accès local de Chrome." : "Serveur injoignable : vérifie l'adresse dans Paramètres.") : local ? (h.models.length ? "Qwen local connecté." : "Ollama est actif, mais aucun modèle n'est installé.") : h.ollama ? "Serveur connecté." : "Serveur connecté, mais Ollama est injoignable.";
+  try { const ac = new AbortController(); setTimeout(() => ac.abort(), 4000); h = await (await fetch(base + "/health", {signal: ac.signal})).json(); } catch (e) {}
+  const status = !h ? "Serveur injoignable : vérifie qu'il est démarré et l'adresse dans Paramètres." : h.ollama ? "Serveur connecté." : "Serveur connecté, mais Ollama est injoignable.";
   const modes = [["chat", "Discussion libre"], ["corriger", "Corriger mon exercice"], ["fiche", "Fiche de révision"], ["qcm", "QCM"], ["resume", "Résumé"], ["bfem", "Préparation BFEM"], ["bac", "Préparation Bac"]];
   return `<section class="card"><div class="top" style="margin:0 0 8px"><h3 style="margin:0">Bakus AI</h3><span><select id="acv" data-conv="1" style="width:auto;max-width:60vw"><option value="">Nouvelle conversation</option>${convs.map(c => `<option value="${c.id}" ${c.id === conv ? "selected" : ""}>${esc(c.title || "Conversation")}</option>`).join("")}</select> ${conv ? '<button class="x" data-a="delconv" type="button">Supprimer</button>' : ""}</span></div>
-  <p class="muted" style="margin:0 0 8px;color:${h && (local ? h.models.length : h.ollama) ? "var(--muted)" : "var(--warn)"}">${status}</p>
-  ${local ? '<p class="muted">Mode local : les questions sont envoyées à Qwen sur ton ordinateur. Les fichiers PDF et Word de la bibliothèque ne sont pas encore intégrés à ce mode ; joins des fichiers TXT, MD ou des images.</p>' : ""}
-  <div id="chat">${msgs.length ? msgs.map(m => `<div class="msg ${m.role}">${esc(m.content)}</div>`).join("") : '<p class="muted">Pose une question, joins un cours ou choisis un mode : correction, fiche, QCM ou résumé.</p>'}</div>
+  <p class="muted" style="margin:0 0 8px;color:${h && h.ollama ? "var(--muted)" : "var(--warn)"}">${status}</p>
+  <div id="chat">${msgs.length ? msgs.map(m => `<div class="msg ${m.role}">${esc(m.content)}</div>`).join("") : '<p class="muted">Pose une question, joins un cours (PDF, Word, photo) ou choisis un mode : correction, fiche, QCM, résumé, BFEM, Bac.</p>'}</div>
   <div class="f"><div><label for="amode">Mode</label><select id="amode">${modes.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></div>
-  <div><label for="amodel">Modèle</label><select id="amodel">${(h ? h.models : []).map(m => `<option>${esc(m)}</option>`).join("") || '<option value="qwen2.5:1.5b-instruct">qwen2.5:1.5b-instruct</option>'}</select></div>
+  <div><label for="amodel">Modèle</label><select id="amodel">${(h ? h.models : []).map(m => `<option>${esc(m)}</option>`).join("") || '<option value="">Par défaut</option>'}</select></div>
   <div class="full"><label for="am">Ton message</label><textarea id="am" rows="3"></textarea></div>
-  <div class="full"><label for="afiles">Fichiers (TXT, MD ou images en mode local ; 4 maximum)</label><input id="afiles" type="file" multiple accept=".txt,.md,.csv,.png,.jpg,.jpeg,.webp"></div>
+  <div class="full"><label for="afiles">Fichiers (PDF, Word .docx, photos, texte ; 4 maximum)</label><input id="afiles" type="file" multiple accept=".pdf,.docx,.png,.jpg,.jpeg,.webp,.txt,.md"></div>
   <div class="full"><button class="pri" id="aisend" data-a="aisend" type="button">Envoyer</button></div></div></section>`;
 }
 async function sendAI() {
   const base = aiUrl(), m = val("am");
   if (!base) return toast("Indique d'abord l'adresse du serveur dans Paramètres.");
   if (!m) return toast("Écris ton message.");
-  const local = isLocalOllama(base);
-  const btn = $("aisend"), chat = $("chat");
-  btn.disabled = true; btn.textContent = "Bakus AI réfléchit...";
+  const fd = new FormData(); fd.append("message", m); fd.append("mode", $("amode").value); if (conv) fd.append("conversation_id", conv);
+  const md = $("amodel").value; if (md) fd.append("model", md);
+  [...$("afiles").files].forEach(f => fd.append("files", f));
+  const btn = $("aisend"), chat = $("chat"); btn.disabled = true; btn.textContent = "Bakus AI réfléchit...";
   const first = chat.querySelector("p.muted"); if (first) first.remove();
   chat.insertAdjacentHTML("beforeend", `<div class="msg user">${esc(m)}</div><div class="msg assistant" id="aiout">...</div>`);
   const out = $("aiout"); chat.scrollTop = chat.scrollHeight; $("am").value = "";
   let ans = "", fail = null;
   try {
-    if (local) {
-      const model = $("amodel").value || "qwen2.5:1.5b-instruct";
-      if (!conv && !offline) {
-        const created = await ok(sb.from("conversations").insert({user_id:session.user.id,title:m.slice(0,80)}).select("id").single());
-        conv = created.id;
-      }
-      const modeText = {
-        chat: "Réponds clairement et naturellement.",
-        corriger: "Corrige l'exercice étape par étape et explique la méthode.",
-        fiche: "Transforme le sujet en fiche de révision structurée.",
-        qcm: "Crée un QCM avec choix et corrigé expliqué.",
-        resume: "Fais un résumé fidèle, clair et organisé.",
-        bfem: "Aide à préparer le BFEM avec des explications accessibles.",
-        bac: "Aide à préparer le baccalauréat avec des explications accessibles."
-      }[$("amode").value] || "Réponds clairement.";
-      const messages = [{role:"system", content:"Tu es Bakus AI, assistant pédagogique personnel. Réponds en français, simplement et étape par étape. L'étudiant suit une formation en réseaux informatiques et systèmes. " + modeText}];
-      if (conv && !offline) {
-        const hist = await ok(sb.from("messages").select("role,content").eq("conversation_id", conv).order("created_at", {ascending:false}).limit(10));
-        (hist || []).reverse().forEach(x => { if (["user","assistant"].includes(x.role)) messages.push({role:x.role,content:String(x.content).slice(0,6000)}); });
-      }
-      let prompt = m;
-      const images = [];
-      const files = [...$("afiles").files];
-      if (files.length > 4) throw new Error("4 fichiers maximum.");
-      for (const file of files) {
-        if (file.size > 6 * 1024 * 1024) throw new Error("Chaque fichier doit faire 6 Mo maximum.");
-        const name = file.name.toLowerCase();
-        if (file.type.startsWith("image/") && ["image/png","image/jpeg","image/webp"].includes(file.type)) {
-          const bytes = new Uint8Array(await file.arrayBuffer());
-          let binary = ""; for (let i=0;i<bytes.length;i++) binary += String.fromCharCode(bytes[i]);
-          images.push(btoa(binary));
-        } else if (/\\.(txt|md|csv)$/i.test(name) || file.type.startsWith("text/")) {
-          prompt += "\\n\\n--- Fichier : " + file.name + " ---\\n" + (await file.text()).slice(0,30000);
-        } else {
-          throw new Error("En mode Qwen local, joins seulement des fichiers TXT, MD, CSV ou des images. PDF et DOCX ne sont pas encore pris en charge.");
-        }
-      }
-      const userMessage = {role:"user",content:prompt}; if (images.length) userMessage.images = images;
-      messages.push(userMessage);
-      if (conv && !offline) await ok(sb.from("messages").insert({user_id:session.user.id,conversation_id:conv,role:"user",content:m,attachments:files.map(f=>({name:f.name}))}));
-      const res = await fetch(base + "/api/chat", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model,messages,stream:false})});
-      if (!res.ok) throw new Error("Ollama a répondu avec l'erreur HTTP " + res.status);
-      const data = await res.json(); ans = data.message?.content || "";
-      if (!ans) throw new Error("Qwen n'a renvoyé aucune réponse.");
-      if (conv && !offline) await ok(sb.from("messages").insert({user_id:session.user.id,conversation_id:conv,role:"assistant",content:ans}));
-    } else {
-      const fd = new FormData(); fd.append("message", m); fd.append("mode", $("amode").value); if (conv) fd.append("conversation_id", conv);
-      const md = $("amodel").value; if (md) fd.append("model", md);
-      [...$("afiles").files].forEach(f => fd.append("files", f));
-      const {data} = await sb.auth.getSession();
-      const res = await fetch(base + "/chat", {method:"POST",headers:{Authorization:"Bearer " + data.session.access_token},body:fd});
-      if (!res.ok) { let t = "Erreur " + res.status; try { t = (await res.json()).detail || t; } catch (e) {} throw new Error(t); }
-      const rd = res.body.getReader(), dec = new TextDecoder(); let buf = "";
-      for (;;) {
-        const {done,value} = await rd.read(); if (done) break;
-        buf += dec.decode(value,{stream:true}); const lines = buf.split("\\n"); buf = lines.pop();
-        for (const ln of lines) { if (!ln.trim()) continue; const j = JSON.parse(ln); if (j.conversation_id) conv = j.conversation_id; if (j.t) { ans += j.t; out.textContent = ans; chat.scrollTop = chat.scrollHeight; } if (j.error) fail = j.error; }
+    const {data} = await sb.auth.getSession();
+    const res = await fetch(base + "/chat", {method: "POST", headers: {Authorization: "Bearer " + data.session.access_token}, body: fd});
+    if (!res.ok) { let t = "Erreur " + res.status; try { t = (await res.json()).detail || t; } catch (e) {} throw new Error(t); }
+    const rd = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const {done, value} = await rd.read(); if (done) break;
+      buf += dec.decode(value, {stream: true}); const lines = buf.split("\n"); buf = lines.pop();
+      for (const ln of lines) {
+        if (!ln.trim()) continue; const j = JSON.parse(ln);
+        if (j.conversation_id) conv = j.conversation_id;
+        if (j.t) { ans += j.t; out.textContent = ans; chat.scrollTop = chat.scrollHeight; }
+        if (j.error) fail = j.error;
       }
     }
-  } catch (e) {
-    fail = e instanceof TypeError
-      ? (local ? "Connexion locale bloquée par le navigateur. Vérifie OLLAMA_ORIGINS, relance Ollama et autorise l'accès au réseau local dans Chrome si demandé." : "Impossible de joindre le serveur Bakus AI. Vérifie l'adresse dans Paramètres.")
-      : e.message;
-  }
+  } catch (e) { fail = (e instanceof TypeError) ? "Impossible de joindre le serveur Bakus AI. Vérifie qu'il est démarré et l'adresse dans Paramètres." : e.message; }
   if (fail) toast(fail);
   btn.disabled = false; btn.textContent = "Envoyer";
-  if (!ans) out.textContent = fail || "Pas de réponse."; else if (local) { out.textContent = ans; render(); } else render();
+  if (!ans) out.textContent = fail || "Pas de réponse."; else render();
 }
 function vWork() {
   return `<div class="grid"><section class="card"><h3>Devoirs</h3>${list(D.assigns.map(a => `<div class="row"><span>${esc(a.title)} <span class="tag">${esc(subjName(a.subject_id))}</span> <span class="muted">${a.due_at ? new Date(a.due_at).toLocaleDateString("fr-FR") : ""}</span></span><span><button class="x" data-st="${a.id}:${a.status}" type="button">${a.status === "a_faire" ? "Commencer" : a.status === "en_cours" ? "Rendu" : "Rouvrir"}</button> <button class="x" data-del="assignments:${a.id}" type="button">Retirer</button></span></div>`), "Aucun devoir.")}
@@ -688,13 +655,14 @@ const ts = () => tb.textContent = dark() ? "Mode clair" : "Mode sombre";
 tb.onclick = () => { const n = dark() ? "light" : "dark"; r.setAttribute("data-theme", n); try { localStorage.setItem("bakus_theme", n); } catch (e) {} ts(); }; ts();
 
 let conv = null, offline = false, deferredPrompt = null;
-const PREFS_KEY = "bakus_prefs", PREF_DEF = {offline: true, courses: true, exos: true, exams: true, summary: false, summaryAt: "20:00", weak: 10, accent: "nuit", font: "normal", calm: false};
+const PREFS_KEY = "bakus_prefs", PREF_DEF = {style: "classic", offline: true, courses: true, exos: true, exams: true, summary: false, summaryAt: "20:00", weak: 10, accent: "nuit", font: "normal", calm: false};
 function prefs() { try { return Object.assign({}, PREF_DEF, JSON.parse(localStorage.getItem(PREFS_KEY) || "{}")); } catch (e) { return Object.assign({}, PREF_DEF); } }
 function setPref(k, v) { const p = prefs(); p[k] = v; try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch (e) {} applyPrefs(); }
 function applyPrefs() {
   const p = prefs(), r = document.documentElement;
   r.style.fontSize = {petit: "14px", normal: "16px", grand: "18px"}[p.font] || "16px";
   r.classList.toggle("calm", !!p.calm);
+  r.setAttribute("data-style", p.style === "moderne" ? "moderne" : "classic");
   if (p.accent === "bois" || p.accent === "vert") r.setAttribute("data-accent", p.accent); else r.removeAttribute("data-accent");
 }
 applyPrefs();
