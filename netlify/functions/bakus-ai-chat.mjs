@@ -242,7 +242,7 @@ export default async (request) => {
       if (answer.trim()) {
         await restRequest(base, key, token, "messages", {
           method: "POST", headers: { prefer: "return=minimal" },
-          body: JSON.stringify({ user_id: user.id, conversation_id: conversationId, role: "assistant", content: answer }),
+          body: JSON.stringify({ user_id: user.id, conversation_id: conversationId, role: "assistant", content: answer + (sources.length ? "\\n\\nSources utilisées : " + sources.map(s => s.title).join(", ") : "") }),
         });
       }
     }), { status: 200, headers: { "content-type": "application/x-ndjson; charset=utf-8",
