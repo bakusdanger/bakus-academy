@@ -321,7 +321,7 @@ async function vAI() {
   return `<section class="card"><div class="top" style="margin:0 0 8px"><h3 style="margin:0">Bakus AI</h3><span><select id="acv" data-conv="1" style="width:auto;max-width:60vw"><option value="">Nouvelle conversation</option>${convs.map(c => `<option value="${c.id}" ${c.id === conv ? "selected" : ""}>${esc(c.title || "Conversation")}</option>`).join("")}</select> ${conv ? '<button class="x" data-a="delconv" type="button">Supprimer</button>' : ""}</span></div>
   <p class="muted" style="margin:0 0 8px;color:${h && h.connected ? "var(--muted)" : "var(--warn)"}">${status}</p>
   <div id="chat">${msgs.length ? msgs.map(m => `<div class="msg ${m.role}">${esc(m.content)}</div>`).join("") : '<p class="muted">Pose une question, joins un cours (PDF, Word, photo) ou choisis un mode : correction, fiche, QCM, résumé, BFEM, Bac.</p>'}</div>
-  <div class="f"><div><label for="amode">Mode</label><select id="amode">${modes.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></div>
+  <div class="f"><div><label for="asubject">Cours prioritaire</label><select id="asubject"><option value="">Toute la bibliothèque</option>${opts(D.subjects)}</select></div><div><label for="amode">Mode</label><select id="amode">${modes.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></div>
   <div><label for="amodel">Modèle</label><select id="amodel">${(h ? h.models : []).map(m => `<option>${esc(m)}</option>`).join("") || '<option value="">Par défaut</option>'}</select></div>
   <div class="full"><label for="am">Ton message</label><textarea id="am" rows="3"></textarea></div>
   <div class="full"><label for="afiles">Fichiers (PDF, Word .docx, photos, texte ; 4 maximum)</label><input id="afiles" type="file" multiple accept=".pdf,.docx,.png,.jpg,.jpeg,.webp,.txt,.md"></div>
@@ -355,7 +355,7 @@ async function sendAI() {
       }
     }
   } catch (e) { fail = (e instanceof TypeError) ? "Impossible de joindre le serveur Bakus AI. Vérifie qu'il est démarré et l'adresse dans Paramètres." : e.message; }
-  if (fail) toast(fail);
+  if (usedSources.length && ans) { out.textContent = ans + "\\n\\nSources utilisées : " + usedSources.map(s => s.title).join(", "); }\n  if (fail) toast(fail);
   btn.disabled = false; btn.textContent = "Envoyer";
   if (!ans) out.textContent = fail || "Pas de réponse."; else render();
 }
