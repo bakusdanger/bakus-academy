@@ -1,4 +1,4 @@
-import pdfParse from "pdf-parse";
+import { PDFParse } from "pdf-parse";
 import mammoth from "mammoth";
 
 const MAX_FILES = 4;
@@ -37,8 +37,13 @@ async function extractFile(file) {
   if (file.size > MAX_FILE_BYTES) throw new Error(`Le fichier « ${file.name} » dépasse la limite de 6 Mo.`);
   const type = file.type || "", lower = file.name.toLowerCase();
   if (type === "application/pdf" || lower.endsWith(".pdf")) {
-    const parsed = await pdfParse(Buffer.from(await file.arrayBuffer()));
-    return { name: file.name, text: parsed.text.slice(0, 45000) };
+    const parser = new PDFParse({ data: Buffer.from(await file.arrayBuffer()) });
+    try {
+      const parsed = await parser.getText();
+      return { name: file.name, text: parsed.text.slice(0, 45000) };
+    } finally {
+      await parser.destroy();
+    }
   }
   if (type.includes("wordprocessingml") || lower.endsWith(".docx")) {
     const result = await mammoth.extractRawText({ buffer: Buffer.from(await file.arrayBuffer()) });
