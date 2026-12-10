@@ -1,0 +1,13 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/health"
+  to = "/.netlify/functions/bakus-ai-health"
+  status = 200
+
+[[redirects]]
+  from = "/chat"
+  to = "/.netlify/functions/bakus-ai-chat"
+  status = 200
