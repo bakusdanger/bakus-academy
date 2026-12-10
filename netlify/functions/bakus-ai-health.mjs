@@ -22,6 +22,6 @@ export default async () => {
     models,
     message: configured
       ? "Bakus AI est configuré."
-      : "Il manque une ou plusieurs variables d'environnement Netlify.",
+      : "Il manque une ou plusieurs variables d'environnement Render.",
   }, configured ? 200 : 503);
 };
