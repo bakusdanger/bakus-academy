@@ -308,18 +308,18 @@ function vSettings() {
   <section class="card"><h3>À propos</h3><p style="margin:0"><b>Bakus Academy</b></p><p class="muted" style="margin:4px 0 0">Ton espace pour organiser tes études, suivre tes notes et viser la première place. Tes données sont privées : toi seul peux les consulter.</p></section>
   </div>`;
 }
-function aiUrl() { try { return localStorage.getItem("bakus_ai_url") || ""; } catch (e) { return ""; } }
+function aiUrl() { try { return (localStorage.getItem("bakus_ai_url") || "").trim() || location.origin; } catch (e) { return location.origin; } }
 async function vAI() {
   if (offline) return '<section class="card"><h3>Bakus AI</h3><p class="muted">Bakus AI a besoin d\'une connexion internet pour vérifier ton compte. Réessaie une fois reconnecté.</p></section>';
   const base = aiUrl();
-  if (!base) return `<section class="card"><h3>Bakus AI</h3><p class="muted">Pour utiliser l'assistante, indique d'abord l'adresse de ton serveur Bakus AI dans les paramètres. Aucun serveur n'est inclus dans le site lui-même.</p><button class="pri" data-tab="settings" type="button">Ouvrir les paramètres</button></section>`;
+  if (!base) return `<section class="card"><h3>Bakus AI</h3><p class="muted">Bakus AI utilise maintenant le serveur sécurisé de cette application. Tu peux commencer à discuter et joindre tes cours.</p><button class="pri" data-tab="settings" type="button">Ouvrir les paramètres</button></section>`;
   let convs = [], msgs = [], h = null;
   try { convs = await ok(sb.from("conversations").select("id,title").order("created_at", {ascending: false}).limit(30)); if (conv) msgs = await ok(sb.from("messages").select("role,content").eq("conversation_id", conv).order("created_at")); } catch (e) {}
   try { const ac = new AbortController(); setTimeout(() => ac.abort(), 4000); h = await (await fetch(base + "/health", {signal: ac.signal})).json(); } catch (e) {}
-  const status = !h ? "Serveur injoignable : vérifie qu'il est démarré et l'adresse dans Paramètres." : h.ollama ? "Serveur connecté." : "Serveur connecté, mais Ollama est injoignable.";
+  const status = !h ? "Serveur Bakus AI injoignable. Vérifie le déploiement Netlify." : h.connected ? "Serveur Bakus AI connecté." : (h.message || "Serveur connecté, configuration incomplète.");
   const modes = [["chat", "Discussion libre"], ["corriger", "Corriger mon exercice"], ["fiche", "Fiche de révision"], ["qcm", "QCM"], ["resume", "Résumé"], ["bfem", "Préparation BFEM"], ["bac", "Préparation Bac"]];
   return `<section class="card"><div class="top" style="margin:0 0 8px"><h3 style="margin:0">Bakus AI</h3><span><select id="acv" data-conv="1" style="width:auto;max-width:60vw"><option value="">Nouvelle conversation</option>${convs.map(c => `<option value="${c.id}" ${c.id === conv ? "selected" : ""}>${esc(c.title || "Conversation")}</option>`).join("")}</select> ${conv ? '<button class="x" data-a="delconv" type="button">Supprimer</button>' : ""}</span></div>
-  <p class="muted" style="margin:0 0 8px;color:${h && h.ollama ? "var(--muted)" : "var(--warn)"}">${status}</p>
+  <p class="muted" style="margin:0 0 8px;color:${h && h.connected ? "var(--muted)" : "var(--warn)"}">${status}</p>
   <div id="chat">${msgs.length ? msgs.map(m => `<div class="msg ${m.role}">${esc(m.content)}</div>`).join("") : '<p class="muted">Pose une question, joins un cours (PDF, Word, photo) ou choisis un mode : correction, fiche, QCM, résumé, BFEM, Bac.</p>'}</div>
   <div class="f"><div><label for="amode">Mode</label><select id="amode">${modes.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></div>
   <div><label for="amodel">Modèle</label><select id="amodel">${(h ? h.models : []).map(m => `<option>${esc(m)}</option>`).join("") || '<option value="">Par défaut</option>'}</select></div>
