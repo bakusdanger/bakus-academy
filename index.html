@@ -295,7 +295,7 @@ function vSettings() {
   <div class="full"><label for="np2">Nouveau mot de passe (8 caractères minimum)</label><input id="np2" type="password" autocomplete="new-password"></div><div class="full"><button class="pri" data-a="savepw" type="button">Changer le mot de passe</button></div>
   <div class="full"><button data-a="logout" type="button">Se déconnecter</button></div><div class="full"><button data-a="logoutall" type="button">Se déconnecter de tous mes appareils</button></div></div></section>
 
-  <section class="card"><h3>Bakus AI</h3><p class="muted" style="margin:0 0 8px">Adresse du serveur Bakus AI (celui que tu as installé sur ton ordinateur ou ton serveur). Exemple : http://127.0.0.1:8000</p><div class="f"><div class="full"><label for="aiurl">Adresse du serveur</label><input id="aiurl" value="${esc(aiUrl())}" placeholder="http://127.0.0.1:8000"></div><div class="full"><button class="pri" data-a="saveaiurl" type="button">Enregistrer l'adresse</button></div></div></section>
+  <section class="card"><h3>Bakus AI</h3><p class="muted" style="margin:0 0 8px">Bakus AI utilise automatiquement le serveur hébergé avec cette application. Tu peux laisser cette adresse telle quelle.</p><div class="f"><div class="full"><label for="aiurl">Adresse du serveur</label><input id="aiurl" value="${esc(aiUrl())}" placeholder="http://127.0.0.1:8000"></div><div class="full"><button class="pri" data-a="saveaiurl" type="button">Enregistrer l'adresse</button></div></div></section>
 
   <section class="card"><h3>Application et mode hors ligne</h3><p class="muted" style="margin:0 0 8px">État : ${offline ? "hors ligne (consultation seulement)" : "en ligne"}. Dernière copie de tes données sur cet appareil : ${(() => { const c = readCache(); return c ? new Date(c.at).toLocaleString("fr-FR", {dateStyle: "short", timeStyle: "short"}) : "aucune"; })()}.</p>
   ${chk("offline", "Garder une copie de mes données sur cet appareil pour le mode hors ligne")}
@@ -316,7 +316,7 @@ async function vAI() {
   let convs = [], msgs = [], h = null;
   try { convs = await ok(sb.from("conversations").select("id,title").order("created_at", {ascending: false}).limit(30)); if (conv) msgs = await ok(sb.from("messages").select("role,content").eq("conversation_id", conv).order("created_at")); } catch (e) {}
   try { const ac = new AbortController(); setTimeout(() => ac.abort(), 4000); h = await (await fetch(base + "/health", {signal: ac.signal})).json(); } catch (e) {}
-  const status = !h ? "Serveur Bakus AI injoignable. Vérifie le déploiement Netlify." : h.connected ? "Serveur Bakus AI connecté." : (h.message || "Serveur connecté, configuration incomplète.");
+  const status = !h ? "Serveur Bakus AI injoignable. Vérifie le déploiement Render." : h.connected ? "Serveur Bakus AI connecté." : (h.message || "Serveur connecté, configuration incomplète.");
   const modes = [["chat", "Discussion libre"], ["corriger", "Corriger mon exercice"], ["fiche", "Fiche de révision"], ["qcm", "QCM"], ["resume", "Résumé"], ["bfem", "Préparation BFEM"], ["bac", "Préparation Bac"]];
   return `<section class="card"><div class="top" style="margin:0 0 8px"><h3 style="margin:0">Bakus AI</h3><span><select id="acv" data-conv="1" style="width:auto;max-width:60vw"><option value="">Nouvelle conversation</option>${convs.map(c => `<option value="${c.id}" ${c.id === conv ? "selected" : ""}>${esc(c.title || "Conversation")}</option>`).join("")}</select> ${conv ? '<button class="x" data-a="delconv" type="button">Supprimer</button>' : ""}</span></div>
   <p class="muted" style="margin:0 0 8px;color:${h && h.connected ? "var(--muted)" : "var(--warn)"}">${status}</p>
@@ -355,7 +355,7 @@ async function sendAI() {
       }
     }
   } catch (e) { fail = (e instanceof TypeError) ? "Impossible de joindre le serveur Bakus AI. Vérifie qu'il est démarré et l'adresse dans Paramètres." : e.message; }
-  if (usedSources.length && ans) { out.textContent = ans + "\\n\\nSources utilisées : " + usedSources.map(s => s.title).join(", "); }\n  if (fail) toast(fail);
+  if (usedSources.length && ans) { out.textContent = ans + "\n\nSources utilisées : " + usedSources.map(s => s.title).join(", "); }\n  if (fail) toast(fail);
   btn.disabled = false; btn.textContent = "Envoyer";
   if (!ans) out.textContent = fail || "Pas de réponse."; else render();
 }
