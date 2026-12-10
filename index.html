@@ -295,7 +295,7 @@ function vSettings() {
   <div class="full"><label for="np2">Nouveau mot de passe (8 caractères minimum)</label><input id="np2" type="password" autocomplete="new-password"></div><div class="full"><button class="pri" data-a="savepw" type="button">Changer le mot de passe</button></div>
   <div class="full"><button data-a="logout" type="button">Se déconnecter</button></div><div class="full"><button data-a="logoutall" type="button">Se déconnecter de tous mes appareils</button></div></div></section>
 
-  <section class="card"><h3>Bakus AI</h3><p class="muted" style="margin:0 0 8px">Bakus AI utilise automatiquement le serveur sécurisé hébergé avec Bakus Academy sur Render. Ne change cette adresse que si tu utilises un autre serveur.</p><div class="f"><div class="full"><label for="aiurl">Adresse du serveur</label><input id="aiurl" value="${esc(aiUrl())}" placeholder="http://127.0.0.1:8000"></div><div class="full"><button class="pri" data-a="saveaiurl" type="button">Enregistrer l'adresse</button></div></div></section>
+  <section class="card"><h3>Bakus AI</h3><p class="muted" style="margin:0 0 8px">Pour Qwen installé sur cet ordinateur, utilise http://localhost:11434. Le serveur distant Render reste disponible pour le mode serveur.</p><div class="f"><div class="full"><label for="aiurl">Adresse du serveur</label><input id="aiurl" value="${esc(aiUrl())}" placeholder="http://127.0.0.1:8000"></div><div class="full"><button class="pri" data-a="saveaiurl" type="button">Enregistrer l'adresse</button></div></div></section>
 
   <section class="card"><h3>Application et mode hors ligne</h3><p class="muted" style="margin:0 0 8px">État : ${offline ? "hors ligne (consultation seulement)" : "en ligne"}. Dernière copie de tes données sur cet appareil : ${(() => { const c = readCache(); return c ? new Date(c.at).toLocaleString("fr-FR", {dateStyle: "short", timeStyle: "short"}) : "aucune"; })()}.</p>
   ${chk("offline", "Garder une copie de mes données sur cet appareil pour le mode hors ligne")}
@@ -308,63 +308,116 @@ function vSettings() {
   <section class="card"><h3>À propos</h3><p style="margin:0"><b>Bakus Academy</b></p><p class="muted" style="margin:4px 0 0">Ton espace pour organiser tes études, suivre tes notes et viser la première place. Tes données sont privées : toi seul peux les consulter.</p></section>
   </div>`;
 }
-function aiUrl() {
-  try {
-    return (localStorage.getItem("bakus_ai_url") || "https://bakus-academy.onrender.com").replace(/\/+$/, "");
-  } catch (e) {
-    return "https://bakus-academy.onrender.com";
-  }
-}
+function aiUrl() { try { return (localStorage.getItem("bakus_ai_url") || "").replace(/\\/+$/, ""); } catch (e) { return ""; } }
+function isLocalOllama(base) { try { const u = new URL(base); return ["localhost", "127.0.0.1"].includes(u.hostname) && (u.port === "11434" || !u.port); } catch (e) { return false; } }
 async function vAI() {
-  if (offline) return '<section class="card"><h3>Bakus AI</h3><p class="muted">Bakus AI a besoin d\'une connexion internet pour vérifier ton compte. Réessaie une fois reconnecté.</p></section>';
-  const base = aiUrl();
-  if (!base) return `<section class="card"><h3>Bakus AI</h3><p class="muted">Bakus AI utilise maintenant le serveur sécurisé de cette application. Tu peux commencer à discuter et joindre tes cours.</p><button class="pri" data-tab="settings" type="button">Ouvrir les paramètres</button></section>`;
+  const base = aiUrl(), local = isLocalOllama(base);
+  if (offline && !local) return '<section class="card"><h3>Bakus AI</h3><p class="muted">Bakus AI a besoin d\'une connexion internet pour vérifier ton compte. Réessaie une fois reconnecté.</p></section>';
+  if (!base) return `<section class="card"><h3>Bakus AI</h3><p class="muted">Indique l'adresse de ton serveur dans les paramètres. Pour Qwen installé sur cet ordinateur : http://localhost:11434</p><button class="pri" data-tab="settings" type="button">Ouvrir les paramètres</button></section>`;
   let convs = [], msgs = [], h = null;
   try { convs = await ok(sb.from("conversations").select("id,title").order("created_at", {ascending: false}).limit(30)); if (conv) msgs = await ok(sb.from("messages").select("role,content").eq("conversation_id", conv).order("created_at")); } catch (e) {}
-  try { const ac = new AbortController(); setTimeout(() => ac.abort(), 4000); h = await (await fetch(base + "/health", {signal: ac.signal})).json(); } catch (e) {}
-  const status = !h ? "Serveur Bakus AI injoignable. Vérifie le déploiement Render." : h.connected ? "Serveur Bakus AI connecté." : (h.message || "Serveur connecté, configuration incomplète.");
+  try {
+    const ac = new AbortController(); setTimeout(() => ac.abort(), 5000);
+    if (local) {
+      const r = await fetch(base + "/api/tags", {signal: ac.signal});
+      if (!r.ok) throw new Error("Ollama HTTP " + r.status);
+      const data = await r.json();
+      h = {ollama: true, models: (data.models || []).map(x => x.name)};
+    } else {
+      h = await (await fetch(base + "/health", {signal: ac.signal})).json();
+    }
+  } catch (e) {}
+  const status = !h ? (local ? "Ollama injoignable depuis le navigateur. Vérifie Ollama et l'autorisation d'accès local de Chrome." : "Serveur injoignable : vérifie l'adresse dans Paramètres.") : local ? (h.models.length ? "Qwen local connecté." : "Ollama est actif, mais aucun modèle n'est installé.") : h.ollama ? "Serveur connecté." : "Serveur connecté, mais Ollama est injoignable.";
   const modes = [["chat", "Discussion libre"], ["corriger", "Corriger mon exercice"], ["fiche", "Fiche de révision"], ["qcm", "QCM"], ["resume", "Résumé"], ["bfem", "Préparation BFEM"], ["bac", "Préparation Bac"]];
   return `<section class="card"><div class="top" style="margin:0 0 8px"><h3 style="margin:0">Bakus AI</h3><span><select id="acv" data-conv="1" style="width:auto;max-width:60vw"><option value="">Nouvelle conversation</option>${convs.map(c => `<option value="${c.id}" ${c.id === conv ? "selected" : ""}>${esc(c.title || "Conversation")}</option>`).join("")}</select> ${conv ? '<button class="x" data-a="delconv" type="button">Supprimer</button>' : ""}</span></div>
-  <p class="muted" style="margin:0 0 8px;color:${h && h.connected ? "var(--muted)" : "var(--warn)"}">${status}</p>
-  <div id="chat">${msgs.length ? msgs.map(m => `<div class="msg ${m.role}">${esc(m.content)}</div>`).join("") : '<p class="muted">Pose une question, joins un cours (PDF, Word, photo) ou choisis un mode : correction, fiche, QCM, résumé, BFEM, Bac.</p>'}</div>
+  <p class="muted" style="margin:0 0 8px;color:${h && (local ? h.models.length : h.ollama) ? "var(--muted)" : "var(--warn)"}">${status}</p>
+  ${local ? '<p class="muted">Mode local : les questions sont envoyées à Qwen sur ton ordinateur. Les fichiers PDF et Word de la bibliothèque ne sont pas encore intégrés à ce mode ; joins des fichiers TXT, MD ou des images.</p>' : ""}
+  <div id="chat">${msgs.length ? msgs.map(m => `<div class="msg ${m.role}">${esc(m.content)}</div>`).join("") : '<p class="muted">Pose une question, joins un cours ou choisis un mode : correction, fiche, QCM ou résumé.</p>'}</div>
   <div class="f"><div><label for="asubject">Cours prioritaire</label><select id="asubject"><option value="">Toute la bibliothèque</option>${opts(D.subjects)}</select></div><div><label for="amode">Mode</label><select id="amode">${modes.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></div>
-  <div><label for="amodel">Modèle</label><select id="amodel">${(h ? h.models : []).map(m => `<option>${esc(m)}</option>`).join("") || '<option value="">Par défaut</option>'}</select></div>
+  <div><label for="amodel">Modèle</label><select id="amodel">${(h ? h.models : []).map(m => `<option>${esc(m)}</option>`).join("") || '<option value="qwen2.5:1.5b-instruct">qwen2.5:1.5b-instruct</option>'}</select></div>
   <div class="full"><label for="am">Ton message</label><textarea id="am" rows="3"></textarea></div>
-  <div class="full"><label for="afiles">Fichiers (PDF, Word .docx, photos, texte ; 4 maximum)</label><input id="afiles" type="file" multiple accept=".pdf,.docx,.png,.jpg,.jpeg,.webp,.txt,.md"></div>
+  <div class="full"><label for="afiles">Fichiers (TXT, MD ou images en mode local ; 4 maximum)</label><input id="afiles" type="file" multiple accept=".txt,.md,.csv,.png,.jpg,.jpeg,.webp"></div>
   <div class="full"><button class="pri" id="aisend" data-a="aisend" type="button">Envoyer</button></div></div></section>`;
 }
 async function sendAI() {
   const base = aiUrl(), m = val("am");
   if (!base) return toast("Indique d'abord l'adresse du serveur dans Paramètres.");
   if (!m) return toast("Écris ton message.");
-  const fd = new FormData(); fd.append("message", m); fd.append("mode", $("amode").value); if ($("asubject").value) fd.append("subject_id", $("asubject").value); if (conv) fd.append("conversation_id", conv);
-  const md = $("amodel").value; if (md) fd.append("model", md);
-  [...$("afiles").files].forEach(f => fd.append("files", f));
-  const btn = $("aisend"), chat = $("chat"); btn.disabled = true; btn.textContent = "Bakus AI réfléchit...";
+  const local = isLocalOllama(base);
+  const btn = $("aisend"), chat = $("chat");
+  btn.disabled = true; btn.textContent = "Bakus AI réfléchit...";
   const first = chat.querySelector("p.muted"); if (first) first.remove();
   chat.insertAdjacentHTML("beforeend", `<div class="msg user">${esc(m)}</div><div class="msg assistant" id="aiout">...</div>`);
   const out = $("aiout"); chat.scrollTop = chat.scrollHeight; $("am").value = "";
-  let ans = "", fail = null, usedSources = [];
+  let ans = "", fail = null;
   try {
-    const {data} = await sb.auth.getSession();
-    const res = await fetch(base + "/chat", {method: "POST", headers: {Authorization: "Bearer " + data.session.access_token}, body: fd});
-    if (!res.ok) { let t = "Erreur " + res.status; try { t = (await res.json()).detail || t; } catch (e) {} throw new Error(t); }
-    const rd = res.body.getReader(), dec = new TextDecoder(); let buf = "";
-    for (;;) {
-      const {done, value} = await rd.read(); if (done) break;
-      buf += dec.decode(value, {stream: true}); const lines = buf.split("\n"); buf = lines.pop();
-      for (const ln of lines) {
-        if (!ln.trim()) continue; const j = JSON.parse(ln);
-        if (j.conversation_id) conv = j.conversation_id; if (Array.isArray(j.sources)) usedSources = j.sources;
-        if (j.t) { ans += j.t; out.textContent = ans; chat.scrollTop = chat.scrollHeight; }
-        if (j.error) fail = j.error;
+    if (local) {
+      const model = $("amodel").value || "qwen2.5:1.5b-instruct";
+      if (!conv && !offline) {
+        const created = await ok(sb.from("conversations").insert({user_id:session.user.id,title:m.slice(0,80)}).select("id").single());
+        conv = created.id;
+      }
+      const modeText = {
+        chat: "Réponds clairement et naturellement.",
+        corriger: "Corrige l'exercice étape par étape et explique la méthode.",
+        fiche: "Transforme le sujet en fiche de révision structurée.",
+        qcm: "Crée un QCM avec choix et corrigé expliqué.",
+        resume: "Fais un résumé fidèle, clair et organisé.",
+        bfem: "Aide à préparer le BFEM avec des explications accessibles.",
+        bac: "Aide à préparer le baccalauréat avec des explications accessibles."
+      }[$("amode").value] || "Réponds clairement.";
+      const messages = [{role:"system", content:"Tu es Bakus AI, assistant pédagogique personnel. Réponds en français, simplement et étape par étape. L'étudiant suit une formation en réseaux informatiques et systèmes. " + modeText}];
+      if (conv && !offline) {
+        const hist = await ok(sb.from("messages").select("role,content").eq("conversation_id", conv).order("created_at", {ascending:false}).limit(10));
+        (hist || []).reverse().forEach(x => { if (["user","assistant"].includes(x.role)) messages.push({role:x.role,content:String(x.content).slice(0,6000)}); });
+      }
+      let prompt = m;\n      const subject = $("asubject")?.selectedOptions?.[0]?.textContent; if (subject && subject !== "Toute la bibliothèque") prompt = "Cours prioritaire : " + subject + "\\n\\n" + prompt;
+      const images = [];
+      const files = [...$("afiles").files];
+      if (files.length > 4) throw new Error("4 fichiers maximum.");
+      for (const file of files) {
+        if (file.size > 6 * 1024 * 1024) throw new Error("Chaque fichier doit faire 6 Mo maximum.");
+        const name = file.name.toLowerCase();
+        if (file.type.startsWith("image/") && ["image/png","image/jpeg","image/webp"].includes(file.type)) {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          let binary = ""; for (let i=0;i<bytes.length;i++) binary += String.fromCharCode(bytes[i]);
+          images.push(btoa(binary));
+        } else if (/\\.(txt|md|csv)$/i.test(name) || file.type.startsWith("text/")) {
+          prompt += "\\n\\n--- Fichier : " + file.name + " ---\\n" + (await file.text()).slice(0,30000);
+        } else {
+          throw new Error("En mode Qwen local, joins seulement des fichiers TXT, MD, CSV ou des images. PDF et DOCX ne sont pas encore pris en charge.");
+        }
+      }
+      const userMessage = {role:"user",content:prompt}; if (images.length) userMessage.images = images;
+      messages.push(userMessage);
+      if (conv && !offline) await ok(sb.from("messages").insert({user_id:session.user.id,conversation_id:conv,role:"user",content:m,attachments:files.map(f=>({name:f.name}))}));
+      const res = await fetch(base + "/api/chat", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model,messages,stream:false})});
+      if (!res.ok) throw new Error("Ollama a répondu avec l'erreur HTTP " + res.status);
+      const data = await res.json(); ans = data.message?.content || "";
+      if (!ans) throw new Error("Qwen n'a renvoyé aucune réponse.");
+      if (conv && !offline) await ok(sb.from("messages").insert({user_id:session.user.id,conversation_id:conv,role:"assistant",content:ans}));
+    } else {
+      const fd = new FormData(); fd.append("message", m); fd.append("mode", $("amode").value); if (conv) fd.append("conversation_id", conv);
+      const md = $("amodel").value; if (md) fd.append("model", md);
+      [...$("afiles").files].forEach(f => fd.append("files", f));
+      const {data} = await sb.auth.getSession();
+      const res = await fetch(base + "/chat", {method:"POST",headers:{Authorization:"Bearer " + data.session.access_token},body:fd});
+      if (!res.ok) { let t = "Erreur " + res.status; try { t = (await res.json()).detail || t; } catch (e) {} throw new Error(t); }
+      const rd = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+      for (;;) {
+        const {done,value} = await rd.read(); if (done) break;
+        buf += dec.decode(value,{stream:true}); const lines = buf.split("\\n"); buf = lines.pop();
+        for (const ln of lines) { if (!ln.trim()) continue; const j = JSON.parse(ln); if (j.conversation_id) conv = j.conversation_id; if (j.t) { ans += j.t; out.textContent = ans; chat.scrollTop = chat.scrollHeight; } if (j.error) fail = j.error; }
       }
     }
-  } catch (e) { fail = (e instanceof TypeError) ? "Impossible de joindre Bakus AI. Vérifie que le service Render est disponible." : e.message; }
-  if (usedSources.length && ans) { out.textContent = ans + "\\n\\nSources utilisées : " + usedSources.map(s => s.title).join(", "); }
+  } catch (e) {
+    fail = e instanceof TypeError
+      ? (local ? "Connexion locale bloquée par le navigateur. Vérifie OLLAMA_ORIGINS, relance Ollama et autorise l'accès au réseau local dans Chrome si demandé." : "Impossible de joindre le serveur Bakus AI. Vérifie l'adresse dans Paramètres.")
+      : e.message;
+  }
   if (fail) toast(fail);
   btn.disabled = false; btn.textContent = "Envoyer";
-  if (!ans) out.textContent = fail || "Pas de réponse."; else render();
+  if (!ans) out.textContent = fail || "Pas de réponse."; else if (local) { out.textContent = ans; render(); } else render();
 }
 function vWork() {
   return `<div class="grid"><section class="card"><h3>Devoirs</h3>${list(D.assigns.map(a => `<div class="row"><span>${esc(a.title)} <span class="tag">${esc(subjName(a.subject_id))}</span> <span class="muted">${a.due_at ? new Date(a.due_at).toLocaleDateString("fr-FR") : ""}</span></span><span><button class="x" data-st="${a.id}:${a.status}" type="button">${a.status === "a_faire" ? "Commencer" : a.status === "en_cours" ? "Rendu" : "Rouvrir"}</button> <button class="x" data-del="assignments:${a.id}" type="button">Retirer</button></span></div>`), "Aucun devoir.")}
