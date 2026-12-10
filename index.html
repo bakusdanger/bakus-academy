@@ -355,7 +355,8 @@ async function sendAI() {
       }
     }
   } catch (e) { fail = (e instanceof TypeError) ? "Impossible de joindre Bakus AI. Vérifie que le service Render est disponible." : e.message; }
-  if (usedSources.length && ans) { out.textContent = ans + "\\n\\nSources utilisées : " + usedSources.map(s => s.title).join(", "); }\n  if (fail) toast(fail);
+  if (usedSources.length && ans) { out.textContent = ans + "\\n\\nSources utilisées : " + usedSources.map(s => s.title).join(", "); }
+  if (fail) toast(fail);
   btn.disabled = false; btn.textContent = "Envoyer";
   if (!ans) out.textContent = fail || "Pas de réponse."; else render();
 }
