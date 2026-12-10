@@ -308,7 +308,13 @@ function vSettings() {
   <section class="card"><h3>À propos</h3><p style="margin:0"><b>Bakus Academy</b></p><p class="muted" style="margin:4px 0 0">Ton espace pour organiser tes études, suivre tes notes et viser la première place. Tes données sont privées : toi seul peux les consulter.</p></section>
   </div>`;
 }
-function aiUrl() { return location.origin; } catch (e) { return location.origin; } }
+function aiUrl() {
+  try {
+    return (localStorage.getItem("bakus_ai_url") || "https://bakus-academy.onrender.com").replace(/\/+$/, "");
+  } catch (e) {
+    return "https://bakus-academy.onrender.com";
+  }
+}
 async function vAI() {
   if (offline) return '<section class="card"><h3>Bakus AI</h3><p class="muted">Bakus AI a besoin d\'une connexion internet pour vérifier ton compte. Réessaie une fois reconnecté.</p></section>';
   const base = aiUrl();
